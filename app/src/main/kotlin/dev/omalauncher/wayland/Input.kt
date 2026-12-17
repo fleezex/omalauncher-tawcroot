@@ -95,6 +95,11 @@ class Input(
         return textInputsOf(surface.client).firstNotNullOfOrNull { it.cursor }
     }
 
+    fun setPreedit(text: String) {
+        val focus = keyboardFocus ?: return
+        textInputsOf(focus.client).forEach { it.preedit(text) }
+    }
+
     private fun pointersOf(client: Client) = client.all(PointerResource::class.java)
 
     fun setKeyboardFocus(surface: Surface?) {

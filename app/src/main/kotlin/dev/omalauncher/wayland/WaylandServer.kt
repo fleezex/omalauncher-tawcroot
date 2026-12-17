@@ -65,6 +65,8 @@ class WaylandServer(
 
     fun insertText(text: String) = inputThread.execute { synchronized(this) { selection.insert(text) } }
 
+    fun preedit(text: String) = inputThread.execute { synchronized(this) { input.setPreedit(text) } }
+
     private val serial = AtomicInteger(1)
     private var listenFd = -1
 

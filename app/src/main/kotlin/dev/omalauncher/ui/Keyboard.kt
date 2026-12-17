@@ -80,6 +80,7 @@ class KeyboardBridge(
         if (event.keyCode in volumeKeys || event.keyCode == KeyEvent.KEYCODE_BACK || KeyEvent.isGamepadButton(event.keyCode)) return false
         val code = Keys.evdev(event) ?: event.scanCode.takeIf { it > 0 } ?: return false
         if (wm.focused == null && target == null) return false
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 && !Keys.isModifier(code)) flush()
         if (!Keys.isModifier(code)) {
             holdImplied(event.metaState)
         } else if (event.action == KeyEvent.ACTION_DOWN) {
@@ -250,7 +251,8 @@ class KeyboardBridge(
     }
 
     fun composing(text: CharSequence) {
-        target?.composing(text)
+        val t = target
+        if (t != null) t.composing(text) else wm.server.preedit(text.toString())
     }
 }
 
@@ -334,8 +336,9 @@ class KeyboardSink(
             }
 
             override fun finishComposingText(): Boolean {
-                bridge.type(composing)
+                val text = composing
                 composing = ""
+                bridge.type(text)
                 return true
             }
 
