@@ -11,7 +11,7 @@ Choisis parmi 22 thèmes Omarchy : Tokyo Night, Catppuccin, Gruvbox, Nord, Rose
 • Un tiroir d’applis avec recherche pour toutes tes applis Android
 
 ARCH LINUX (FACULTATIF)
-Le launcher fonctionne sans. Si tu le veux, Omalauncher télécharge Arch Linux ARM et le fait tourner avec proot, sans root.
+Le launcher fonctionne sans. Si tu le veux, Omalauncher télécharge Arch Linux ARM et le fait tourner avec tawcroot, sans root.
 • Les applis Linux s’ouvrent dans leurs propres fenêtres, chacune avec sa carte dans les applis récentes
 • Omalauncher est le compositeur Wayland, donc les applis graphiques comme foot fonctionnent
 • Recherche et installe des paquets depuis Arch Linux ARM et l’AUR

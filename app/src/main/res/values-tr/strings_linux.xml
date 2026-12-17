@@ -123,9 +123,6 @@
     <string name="linux_retry">tekrar dene</string>
     <string name="linux_gpu_turn_off">kapat</string>
     <string name="linux_gpu_turn_on">aç</string>
-    <string name="linux_cpu_pinning_title">hızlı sistem çağrıları</string>
-    <string name="linux_cpu_pinning_on">açık · Linux’u tek bir hızlı CPU çekirdeğinde tutar · bundan sonra başlatılan programlar için</string>
-    <string name="linux_cpu_pinning_off">kapalı · bundan sonra başlatılan programlar için</string>
     <string name="linux_session_title">oturum</string>
     <string name="linux_session_running">çalışıyor · Linux uygulamaları, terminaller ve ajanlar çalışır</string>
     <string name="linux_session_starting">başlatılıyor…</string>
@@ -169,9 +166,7 @@
     <string name="licenses_header">Omalauncher %1$s · © 2026 Simon Schubert\n\nAşağıdaki açık kaynak yazılımları içerir.</string>
     <string name="licenses_website">web sitesi</string>
     <string name="licenses_source">kaynak kod</string>
-    <string name="licenses_use_proot">isteğe bağlı Linux sistemini çalıştırır</string>
-    <string name="licenses_use_talloc">PRoot’un kullandığı bellek ayırıcı</string>
-    <string name="licenses_use_shmem">PRoot için paylaşılan bellek</string>
+    <string name="licenses_use_tawcroot">isteğe bağlı Linux sistemini çalıştırır</string>
     <string name="licenses_use_mesa">isteğe bağlı Linux sisteminde Adreno GPU’larda OpenGL</string>
     <string name="licenses_use_wayland">Mesa ile gelen protokol dosyaları</string>
     <string name="licenses_use_omarchy">ilk açılış için gelen tema renkleri</string>

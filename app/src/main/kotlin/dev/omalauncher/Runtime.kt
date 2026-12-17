@@ -39,7 +39,7 @@ import dev.omalauncher.linux.PhoneBridge
 import dev.omalauncher.linux.ComputerLink
 import dev.omalauncher.linux.DeviceSync
 import dev.omalauncher.linux.Pacman
-import dev.omalauncher.linux.Proot
+import dev.omalauncher.linux.Guest
 import dev.omalauncher.linux.SessionBus
 import dev.omalauncher.linux.SystemUpdates
 import dev.omalauncher.linux.LauncherFont
@@ -112,34 +112,34 @@ import dev.omalauncher.storage.PhoneFolders
 class Runtime(
     private val context: Context,
 ) {
-    val proot = Proot(context)
+    val guest = Guest(context)
     val wm = WindowManager()
-    val server = WaylandServer(proot.waylandSocket.path, wm).also { wm.server = it }
-    private val guestImages = GuestImages(context, File(proot.tmpDir, "clipboard"), proot::guestPath)
+    val server = WaylandServer(guest.waylandSocket.path, wm).also { wm.server = it }
+    private val guestImages = GuestImages(context, File(guest.tmpDir, "clipboard"), guest::guestPath)
     val keyboard = KeyboardBridge(wm, guestImages)
     val terminals = TerminalTiles(this)
     val style = StyleStore(context)
-    val terminalFont = TerminalFont(proot, style)
-    val launcherFont = LauncherFont(proot, style, context.resources).also { it.restore() }
+    val terminalFont = TerminalFont(guest, style)
+    val launcherFont = LauncherFont(guest, style, context.resources).also { it.restore() }
     val gestures = Gestures(context, style)
-    val linuxApps = LinuxAppCatalog(context, proot)
+    val linuxApps = LinuxAppCatalog(context, guest)
     val androidApps = AndroidAppCatalog(context)
     val usage = AppUsage(context)
-    val themes = ThemeStore(context, proot, style, isLinux = { linux }, onConfigChanged = ::syncGuest)
-    private val audio = AudioBridge(proot)
-    private val sessionBus = SessionBus(proot)
+    val themes = ThemeStore(context, guest, style, isLinux = { linux }, onConfigChanged = ::syncGuest)
+    private val audio = AudioBridge(guest)
+    private val sessionBus = SessionBus(guest)
     private val openBridge =
         OpenBridge(
             context,
-            proot,
+            guest,
             onOpenFiles = ::openFiles,
             onOpenVoice = ::openVoice,
             onOpenTerminal = { scope.launch { openOmaterminal() } },
             onEdit = ::edit,
         )
-    val agents = AgentStore(proot, text = { id, arg -> context.getString(id, arg) }, onChanged = ::syncGuest)
-    val pacman = Pacman(context, proot)
-    val widgets = WidgetEngine(context, proot, this)
+    val agents = AgentStore(guest, text = { id, arg -> context.getString(id, arg) }, onChanged = ::syncGuest)
+    val pacman = Pacman(context, guest)
+    val widgets = WidgetEngine(context, guest, this)
 
     internal val shaderGuard by lazy { ShaderGuard.of(context) }
 
@@ -152,59 +152,59 @@ class Runtime(
     val phoneFolders = PhoneFolders(context)
 
     /** `omalauncher` in the guest; `phone` is its old name. */
-    private val phoneBridge by lazy { PhoneBridge(context, proot, location, calendar, { widgets.airpods }, phoneFolders, { computerLink }, { deviceSync }, scope) }
+    private val phoneBridge by lazy { PhoneBridge(context, guest, location, calendar, { widgets.airpods }, phoneFolders, { computerLink }, { deviceSync }, scope) }
 
     /** Computers linked through the Omarchy plugin, over SSH to the guest. */
-    val computerLink: ComputerLink by lazy { ComputerLink(context, proot, widgets, themes, scope, { deviceSync.devices.isNotEmpty() }).also { it.onPauseChanged = { deviceSync.pauseChanged() } } }
+    val computerLink: ComputerLink by lazy { ComputerLink(context, guest, widgets, themes, scope, { deviceSync.devices.isNotEmpty() }).also { it.onPauseChanged = { deviceSync.pauseChanged() } } }
 
-    val deviceSync: DeviceSync by lazy { DeviceSync(context, proot, { computerLink.phoneId }, { computerLink.paused }, scope) }
+    val deviceSync: DeviceSync by lazy { DeviceSync(context, guest, { computerLink.phoneId }, { computerLink.paused }, scope) }
 
     val speaker = Speaker(context)
 
-    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker) }
+    private val voiceSession = lazy { VoiceSession(context, guest, agents, speaker) }
     val voice by voiceSession
 
     init {
         agents.release = { agent -> voiceSession.isInitialized() && voice.release(agent.bin) }
     }
-    val updates = SystemUpdates(proot, pacman, agents)
+    val updates = SystemUpdates(guest, pacman, agents)
 
     val launcherUpdates = LauncherUpdates(context)
 
     val announcements = dev.omalauncher.net.Announcements(context)
     val gitHubStars = dev.omalauncher.net.GitHubStars(context)
     val hallOfFame = dev.omalauncher.ui.settings.HallOfFamePosts(context)
-    val gpu = Gpu(context, proot, pacman)
+    val gpu = Gpu(context, guest, pacman)
 
-    private val dns = LinuxDns(context, proot.rootfs)
+    private val dns = LinuxDns(context, guest.rootfs)
 
-    private val launcherFiles = Provisioner(proot.filesDir, LauncherData.LAUNCHER_MANIFEST, listOf(widgets::managed, style::managed))
+    private val launcherFiles = Provisioner(guest.filesDir, LauncherData.LAUNCHER_MANIFEST, listOf(widgets::managed, style::managed))
 
     private val provisioner: Provisioner =
         Provisioner(
-            proot.filesDir,
+            guest.filesDir,
             LauncherData.GUEST_MANIFEST,
             listOf(
-                { defaultApps(proot.applications, omaterminal = TerminalLibrary.available) },
-                { rootFlags(proot.home) },
-                { bundledIcons(context, proot.home) },
+                { defaultApps(guest.applications, omaterminal = TerminalLibrary.available) },
+                { rootFlags(guest.home) },
+                { bundledIcons(context, guest.home) },
                 openBridge::managed,
                 { phoneBridge.managed() },
                 { computerLink.managed() },
                 { deviceSync.managed() },
-                proot::managed,
+                guest::managed,
                 pacman::managed,
                 agents::managed,
                 themes::managed,
                 widgets::guestManaged,
             ),
         )
-    val bootstrap = Bootstrap(context, proot, agents, pacman, provisioner)
+    val bootstrap = Bootstrap(context, guest, agents, pacman, provisioner)
 
     private val scope =
         CoroutineScope(SupervisorJob() + Dispatchers.Main + CoroutineExceptionHandler { _, e -> Log.e(TAG, "background job failed", e) })
 
-    val terminalWindows = TerminalWindows(proot, scope)
+    val terminalWindows = TerminalWindows(guest, scope)
     private var started = false
     private var prepared = false
 
@@ -244,7 +244,7 @@ class Runtime(
     }
 
     init {
-        proot.stopped = linuxStopped
+        guest.stopped = linuxStopped
         // Saved, so removing Linux later doesn't bring the first-run screen back.
         if (launcherReady) prefs.edit { putBoolean(SETUP_DONE, true) }
         // Android's share sheet lists Linux only while it's installed; ShareInActivity's alias starts off
@@ -334,7 +334,7 @@ class Runtime(
                 else -> {
                     if (linuxStopped) {
                         saveStopped(false)
-                        proot.stopped = false
+                        guest.stopped = false
                     }
                     runLinux { bootstrap.run() }
                 }
@@ -358,7 +358,7 @@ class Runtime(
         linuxJob =
             scope.launch {
                 install?.cancel()
-                withContext(Dispatchers.IO) { proot.killAll() }
+                withContext(Dispatchers.IO) { guest.killAll() }
                 install?.join()
                 bootstrap.remove()
                 setService(false)
@@ -374,7 +374,7 @@ class Runtime(
         setService(true)
         withContext(Dispatchers.IO) {
             if (!prepared) {
-                proot.prepare()
+                guest.prepare()
                 prepared = true
             }
         }
@@ -395,7 +395,7 @@ class Runtime(
                 sessionBus.stop()
                 computerLink.linuxChanged(false)
                 deviceSync.linuxChanged(false)
-                withContext(Dispatchers.IO) { proot.stop() }
+                withContext(Dispatchers.IO) { guest.stop() }
                 setService(false)
             }
     }
@@ -407,7 +407,7 @@ class Runtime(
         linuxJob =
             scope.launch {
                 before?.join()
-                proot.stopped = false
+                guest.stopped = false
                 withService { bootstrap.run() }
             }
     }
@@ -423,7 +423,7 @@ class Runtime(
                 sessionBus.stop()
                 computerLink.linuxChanged(false)
                 deviceSync.linuxChanged(false)
-                withContext(Dispatchers.IO) { proot.killAll() }
+                withContext(Dispatchers.IO) { guest.killAll() }
                 bootstrap.remove()
                 withContext(Dispatchers.IO) {
                     updates.forget()
@@ -433,7 +433,7 @@ class Runtime(
                 linuxApps.clear()
                 setService(false)
                 saveStopped(false)
-                proot.stopped = false
+                guest.stopped = false
             }
     }
 
@@ -465,7 +465,7 @@ class Runtime(
             )
             withContext(Dispatchers.IO) {
                 server.start()
-                proot.procShim.start()
+                guest.procShim.start()
                 openBridge.start()
                 phoneBridge.start()
                 dns.start()
@@ -481,7 +481,7 @@ class Runtime(
             provisioner.sync()
             audio.start()
             sessionBus.start()
-            synchronized(server) { server.input.setKeymap(proot.keymap.path) }
+            synchronized(server) { server.input.setKeymap(guest.keymap.path) }
             agents.load()
         }
         widgets.linuxChanged(true)
@@ -542,13 +542,13 @@ class Runtime(
     private var screens = 0
 
     fun screenStarted() {
-        if (screens++ == 0) proot.procShim.setActive(true)
+        if (screens++ == 0) guest.procShim.setActive(true)
         if (linux) scope.launch { updates.check() }
     }
 
     fun screenStopped() {
         screens = (screens - 1).coerceAtLeast(0)
-        if (screens == 0) proot.procShim.setActive(false)
+        if (screens == 0) guest.procShim.setActive(false)
     }
 
     val appsListed get() = androidApps.listed && linuxApps.listed && widgets.allLoaded
@@ -815,7 +815,7 @@ class Runtime(
             var lines = 0
             val code =
                 runCatching {
-                    proot.run("exec $command", keepChildren) {
+                    guest.run("exec $command", keepChildren) {
                         lines++
                         if (BuildConfig.DEBUG) Log.i(TAG, "[${command.take(24)}] $it")
                     }

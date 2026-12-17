@@ -146,11 +146,10 @@ val AGENTS =
 const val MISE_SELF_UPDATE = "{ mise self-update -y || true; }"
 
 /**
- * `mise prune -y`, but deleting the unused versions itself first: under proot, mise can't delete a version
- * with a hard link in it (OpenCode's npm postinstall makes one), stops at "Directory not empty", and leaves
- * 255 MB behind. `mise ls --prunable` keeps versions a running program started from, like prune does.
- * proot's stand-in for the hard link (`.l2s.*`) can come back while the first `rm -rf` empties the folder, so
- * it tries up to three times (#196).
+ * `mise prune -y`, but deleting the unused versions itself first: mise can't delete a version with a hard
+ * link in it (OpenCode's npm postinstall makes one), stops at "Directory not empty", and leaves 255 MB
+ * behind. `mise ls --prunable` keeps versions a running program started from, like prune does. It tries
+ * up to three times in case a leftover link comes back while the first `rm -rf` empties the folder (#196).
  */
 const val MISE_PRUNE =
     "{ mise ls --prunable --json | sed -n 's/.*\"install_path\": \"\\([^\"]*\\)\".*/\\1/p' | " +
@@ -199,7 +198,7 @@ val MISE_NODE_FOR_AGENTS =
  * file tools alone (-t file): no terminal, web or browser, so it can read and write files but not run or
  * send anything. Leaving out --yolo isn't enough: its approvals default to "smart", where its own model
  * approves a dangerous command, and other commands never ask. The others have no flag for that we can
- * rely on inside proot, and only have the prompt.
+ * rely on inside tawcroot, and only have the prompt.
  */
 fun agentInvocation(
     agentBin: String,
@@ -228,12 +227,12 @@ fun agentInvocation(
 }
 
 class AgentStore(
-    private val proot: Proot,
+    private val guest: Guest,
     private val text: (Int, String) -> String,
     private val onChanged: () -> Unit,
 ) {
-    private val mise get() = File(proot.home, ".local/bin/mise")
-    private val shims get() = File(proot.home, ".local/share/mise/shims")
+    private val mise get() = File(guest.home, ".local/bin/mise")
+    private val shims get() = File(guest.home, ".local/share/mise/shims")
 
     val states = mutableStateMapOf<String, JobState>()
 
@@ -242,9 +241,9 @@ class AgentStore(
      * with its own installer is there once that finished.
      */
     fun isInstalled(agent: Agent) =
-        if (agent.own != null) File(proot.home, agent.own.done).exists() else Files.exists(File(shims, agent.bin).toPath(), LinkOption.NOFOLLOW_LINKS)
+        if (agent.own != null) File(guest.home, agent.own.done).exists() else Files.exists(File(shims, agent.bin).toPath(), LinkOption.NOFOLLOW_LINKS)
 
-    private val preferredFile get() = File(proot.launcherConfig, "agent")
+    private val preferredFile get() = File(guest.launcherConfig, "agent")
     private var preferred by mutableStateOf<String?>(null)
 
     @WorkerThread
@@ -319,7 +318,7 @@ class AgentStore(
 
     fun managed(): List<Managed> =
         installed.map { agent ->
-            Managed.text(File(proot.applications, "$AGENT_ENTRY${agent.bin}.desktop"), Policy.Owned) {
+            Managed.text(File(guest.applications, "$AGENT_ENTRY${agent.bin}.desktop"), Policy.Owned) {
                 "[Desktop Entry]\nType=Application\nName=${agent.name}\nTerminal=true\nExec=${agent.command}\nIcon=${bundledIcon("agent-${agent.bin}")}\n"
             }
         } + codexConfig()
@@ -327,9 +326,9 @@ class AgentStore(
     /**
      * Codex starts a shared background server and reads its start time with `ps`; when that fails, Codex
      * refuses to start ("failed to read start time for pid-managed app server", rerun with --no-daemon).
-     * Proot kills that server with its window anyway, so don't start it. Codex's sandbox can't run either:
-     * before calling bwrap it looks up its socket directory in /proc/self/mountinfo, which is Android's
-     * under proot, and fails every command ("cannot establish app-server socket mount isolation"). The
+     * The guest session ends that server with its window anyway, so don't start it. Codex's sandbox can't
+     * run either: before calling bwrap it looks up its socket directory in /proc/self/mountinfo, which is
+     * Android's under tawcroot, and fails every command ("cannot establish app-server socket mount isolation"). The
      * bwrap shim drops the sandbox anyway, so full access is what Codex already had. A system layer, so
      * the user's ~/.codex/config.toml stays theirs and can change both.
      */
@@ -338,7 +337,7 @@ class AgentStore(
             emptyList()
         } else {
             listOf(
-                Managed.text(File(proot.rootfs, "etc/codex/config.toml"), Policy.Owned) {
+                Managed.text(File(guest.rootfs, "etc/codex/config.toml"), Policy.Owned) {
                     "# Written by the launcher.\nsandbox_mode = \"danger-full-access\"\n\n[features]\ndaemon_auto_start = false\n"
                 },
             )
@@ -354,7 +353,7 @@ class AgentStore(
         publish(waiting)
         val (ok, _) =
             try {
-                lock.withLock { proot.trackedJob(action, withContext(Dispatchers.IO) { script() }, publish = publish) }
+                lock.withLock { guest.trackedJob(action, withContext(Dispatchers.IO) { script() }, publish = publish) }
             } catch (e: CancellationException) {
                 if (states[agent.bin] === waiting) states.remove(agent.bin)
                 throw e

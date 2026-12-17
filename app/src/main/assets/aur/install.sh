@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds and installs an AUR package with yay. Runs as (proot's fake) root;
+# Builds and installs an AUR package with yay. Runs as (tawcroot's fake) root;
 # /usr/local/bin/yay runs the build as the unprivileged `builder`.
 set -e
 pkg="$1"

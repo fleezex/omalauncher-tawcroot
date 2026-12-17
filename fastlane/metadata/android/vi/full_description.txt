@@ -11,7 +11,7 @@ MÀN HÌNH CHÍNH, TIỆN ÍCH VÀ TIỆN ÍCH TOÀN MÀN HÌNH
 • Danh sách ứng dụng có tìm kiếm cho mọi ứng dụng Android của bạn
 
 ARCH LINUX (KHÔNG BẮT BUỘC)
-Launcher vẫn hoạt động khi không có Linux. Nếu bạn muốn, Omalauncher sẽ tải xuống Arch Linux ARM và chạy bằng proot, không cần root.
+Launcher vẫn hoạt động khi không có Linux. Nếu bạn muốn, Omalauncher sẽ tải xuống Arch Linux ARM và chạy bằng tawcroot, không cần root.
 • Ứng dụng Linux mở trong cửa sổ riêng, mỗi cửa sổ có thẻ riêng trong Gần đây
 • Omalauncher là compositor Wayland, nên các ứng dụng đồ họa như foot cũng chạy được
 • Tìm và cài đặt gói từ Arch Linux ARM và AUR

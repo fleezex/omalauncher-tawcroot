@@ -138,11 +138,11 @@ class TerminalSessionTest {
 
     @Test fun guestScript() {
         assertEquals(
-            "shell=\$(getent passwd \"\$(id -u)\" | cut -d: -f7); exec env COLORTERM=truecolor setsid -c \"\${shell:-/bin/bash}\"",
+            "shell=\$(getent passwd \"\$(id -u)\" | cut -d: -f7); exec env COLORTERM=truecolor \"\${shell:-/bin/bash}\"",
             TerminalSession.guestScript(null),
         )
         assertEquals(
-            "shell=\$(getent passwd \"\$(id -u)\" | cut -d: -f7); exec env COLORTERM=truecolor setsid -c bash -c 'btop'",
+            "shell=\$(getent passwd \"\$(id -u)\" | cut -d: -f7); exec env COLORTERM=truecolor bash -c 'btop'",
             TerminalSession.guestScript("btop"),
         )
     }

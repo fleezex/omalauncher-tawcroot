@@ -121,9 +121,6 @@
     <string name="linux_retry">重试</string>
     <string name="linux_gpu_turn_off">关闭</string>
     <string name="linux_gpu_turn_on">开启</string>
-    <string name="linux_cpu_pinning_title">快速系统调用</string>
-    <string name="linux_cpu_pinning_on">已开启 · 让 Linux 运行在一个高性能 CPU 核心上 · 对之后启动的程序生效</string>
-    <string name="linux_cpu_pinning_off">已关闭 · 对之后启动的程序生效</string>
     <string name="linux_session_title">会话</string>
     <string name="linux_session_running">运行中 · Linux 应用、终端和智能体可用</string>
     <string name="linux_session_starting">正在启动…</string>
@@ -167,9 +164,7 @@
     <string name="licenses_header">Omalauncher %1$s · © 2026 Simon Schubert\n\n它包含以下开源软件。</string>
     <string name="licenses_website">网站</string>
     <string name="licenses_source">源代码</string>
-    <string name="licenses_use_proot">运行可选的 Linux 系统</string>
-    <string name="licenses_use_talloc">PRoot 使用的内存分配器</string>
-    <string name="licenses_use_shmem">PRoot 的共享内存</string>
+    <string name="licenses_use_tawcroot">运行可选的 Linux 系统</string>
     <string name="licenses_use_mesa">在可选的 Linux 系统中为 Adreno GPU 提供 OpenGL</string>
     <string name="licenses_use_wayland">随 Mesa 附带的协议文件</string>
     <string name="licenses_use_omarchy">随应用附带、供首次运行使用的主题颜色</string>

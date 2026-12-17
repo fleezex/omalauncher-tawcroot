@@ -161,7 +161,7 @@ if [ ! -d "$inbox" ]; then
 fi
 
 # bash's own sleep and rm, where it has them, rather than starting them as
-# programs: each start is slow under proot.
+# programs: each start is slow under tawcroot.
 fast=
 enable -f /usr/lib/bash/sleep sleep 2>/dev/null && fast=1
 enable -f /usr/lib/bash/rm rm 2>/dev/null

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Files hands guest files to Android apps ("open with", "share"); the rootfs lives in files/arch,
-     and proot binds /tmp, the runtime dir and the launcher's own data (LauncherData) from beside it. -->
+     and tawcroot binds /tmp, the runtime dir and the launcher's own data (LauncherData) from beside it. -->
 <paths>
     <files-path name="guest" path="arch/" />
     <files-path name="tmp" path="tmp/" />

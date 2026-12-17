@@ -121,9 +121,6 @@
     <string name="linux_retry">再試行</string>
     <string name="linux_gpu_turn_off">オフにする</string>
     <string name="linux_gpu_turn_on">オンにする</string>
-    <string name="linux_cpu_pinning_title">高速システムコール</string>
-    <string name="linux_cpu_pinning_on">オン · Linux を高速な CPU コアひとつに固定 · これから起動するプログラムに適用</string>
-    <string name="linux_cpu_pinning_off">オフ · これから起動するプログラムに適用</string>
     <string name="linux_session_title">セッション</string>
     <string name="linux_session_running">実行中 · Linux アプリ、ターミナル、エージェントが使えます</string>
     <string name="linux_session_starting">起動中…</string>
@@ -166,9 +163,7 @@
     <string name="licenses_header">Omalauncher %1$s · © 2026 Simon Schubert\n\n以下のオープンソースソフトウェアが含まれています。</string>
     <string name="licenses_website">ウェブサイト</string>
     <string name="licenses_source">ソースコード</string>
-    <string name="licenses_use_proot">追加でインストールできる Linux システムを実行</string>
-    <string name="licenses_use_talloc">PRoot が使うメモリアロケータ</string>
-    <string name="licenses_use_shmem">PRoot 用の共有メモリ</string>
+    <string name="licenses_use_tawcroot">追加でインストールできる Linux システムを実行</string>
     <string name="licenses_use_mesa">追加の Linux システムで使う Adreno GPU 向け OpenGL</string>
     <string name="licenses_use_wayland">Mesa に同梱のプロトコルファイル</string>
     <string name="licenses_use_omarchy">初回起動用に同梱しているテーマカラー</string>

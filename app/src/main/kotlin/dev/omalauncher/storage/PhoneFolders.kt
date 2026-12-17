@@ -75,7 +75,7 @@ internal fun clearForCopy(dest: File) {
 
 /**
  * Android keeps a folder picker's grant across restarts and updates until it's taken back here, or the app is
- * uninstalled. proot can't mount a content uri, so Linux reaches them through `omalauncher`.
+ * uninstalled. tawcroot can't mount a content uri, so Linux reaches them through `omalauncher`.
  *
  * The grants themselves are the list: nothing is saved.
  */

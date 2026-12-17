@@ -9,7 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import dev.omalauncher.linux.LinuxApp
-import dev.omalauncher.linux.Proot
+import dev.omalauncher.linux.Guest
 import dev.omalauncher.linux.loadLinuxApps
 import dev.omalauncher.ui.bitmapMask
 import dev.omalauncher.ui.decodeIcon
@@ -21,7 +21,7 @@ import java.io.File
 
 class LinuxAppCatalog(
     private val context: Context,
-    private val proot: Proot,
+    private val guest: Guest,
 ) {
     val apps = mutableStateListOf<LinuxApp>()
 
@@ -32,7 +32,7 @@ class LinuxAppCatalog(
     var removals by mutableStateOf(emptyMap<String, AppRemoval>())
         private set
 
-    private val appRemovals = AppRemovals(proot.rootfs, proot.applications)
+    private val appRemovals = AppRemovals(guest.rootfs, guest.applications)
 
     private val iconFiles = HashMap<String, File>()
 
@@ -45,7 +45,7 @@ class LinuxAppCatalog(
     private suspend fun rescan() {
         val (loaded, removable) =
             withContext(Dispatchers.IO) {
-                val found = loadLinuxApps(proot.rootfs, proot.applications)
+                val found = loadLinuxApps(guest.rootfs, guest.applications)
                 found to appRemovals.of(found)
             }
         removals = removable
@@ -55,7 +55,7 @@ class LinuxAppCatalog(
         }
         listed = true
         val ids = loaded.mapTo(HashSet()) { it.id }
-        val files = withContext(Dispatchers.IO) { loaded.mapNotNull { app -> iconFile(proot.rootfs, app)?.let { app.id to it } }.toMap() }
+        val files = withContext(Dispatchers.IO) { loaded.mapNotNull { app -> iconFile(guest.rootfs, app)?.let { app.id to it } }.toMap() }
         for (id in iconFiles.filter { (id, file) -> files[id] != file }.keys) {
             icons -= id
             masks -= id

@@ -109,12 +109,12 @@ class OutputTail(
     }
 }
 
-fun Proot.run(
+fun Guest.run(
     script: String,
     keepChildren: Boolean = false,
     onLine: (String) -> Unit = {},
 ): Int {
-    val process = process(script, keepChildren).start()
+    val process = start(script, keepChildren)
     process.inputStream.bufferedReader().use { forEachOutputLine(it, onLine) }
     return process.waitFor()
 }
@@ -140,7 +140,7 @@ internal fun forEachOutputLine(
     if (line.isNotEmpty()) onLine(line.toString())
 }
 
-fun Proot.runJob(
+fun Guest.runJob(
     script: String,
     tail: OutputTail = OutputTail(),
     report: (List<String>) -> Unit = {},
@@ -154,7 +154,7 @@ fun Proot.runJob(
     return ok to tail
 }
 
-suspend fun Proot.trackedJob(
+suspend fun Guest.trackedJob(
     @StringRes action: Int,
     script: String,
     lock: Mutex? = null,

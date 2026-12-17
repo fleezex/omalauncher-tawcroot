@@ -1,7 +1,7 @@
 package dev.omalauncher.widgets
 
 import dev.omalauncher.linux.Agent
-import dev.omalauncher.linux.Proot
+import dev.omalauncher.linux.Guest
 import dev.omalauncher.linux.agentInvocation
 import dev.omalauncher.theme.StyleStore
 import dev.omalauncher.widgets.lang.OwlKind
@@ -81,7 +81,7 @@ private fun OwlKind.noun() =
     }
 
 fun editByVoicePrompt(spec: WidgetSpec): String {
-    val dir = "${Proot.GUEST_HOME}/${WidgetEngine.GUEST_DIR}"
+    val dir = "${Guest.GUEST_HOME}/${WidgetEngine.GUEST_DIR}"
     val file = "$dir/${spec.file.name}"
     return "I want to change the ${spec.kind.noun()} \"${spec.name}\" in $file. Read $dir/README.md for the widget language " +
         "and the file, and run owl-check $file to see it and its problems. $DEPENDENCIES $CHECK Saved changes show up on " +

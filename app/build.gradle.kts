@@ -10,8 +10,7 @@ plugins {
 val uploadKey = rootProject.file("keystore.properties").takeIf { it.exists() }
     ?.let { f -> Properties().apply { f.inputStream().use(::load) } }
 
-// The NDK proot is built with (scripts/fetch-proot.sh); wlbridge uses the same one.
-val prootNdk = rootProject.file("scripts/fetch-proot.sh").readLines().first { it.startsWith("NDK_VERSION=") }.substringAfter('=')
+val tawcrootNdk = Regex("""(?m)^NDK_VERSION = "([^"]+)"""").find(rootProject.file("scripts/build-tawcroot.py").readText())!!.groupValues[1]
 
 val sherpaAar = file("libs/sherpa-onnx.aar")
 
@@ -20,7 +19,7 @@ android {
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
-    ndkVersion = prootNdk
+    ndkVersion = tawcrootNdk
 
     defaultConfig {
         applicationId = "dev.omalauncher"
@@ -54,9 +53,8 @@ android {
 
     packaging {
         jniLibs {
-            // Extract .so files to nativeLibraryDir: proot is exec'd from there.
+            // Extract .so files to nativeLibraryDir: tawcroot is exec'd from there.
             useLegacyPackaging = true
-            keepDebugSymbols += listOf("**/libproot.so", "**/libproot-loader.so")
         }
     }
 
@@ -94,33 +92,38 @@ tasks.withType<Test>().configureEach {
     inputs.dir("src/main/assets")
     inputs.dir(rootProject.file("owl/src"))
     inputs.dir(rootProject.file("scripts"))
-    inputs.dir(rootProject.file("patches"))
+    inputs.dir(rootProject.file("tawcroot"))
     inputs.files(rootProject.file("build.gradle.kts"), rootProject.file("settings.gradle.kts"), rootProject.file("owl/build.gradle.kts"))
     inputs.files(rootProject.fileTree("store") { include("**/*.py") })
 }
 
 tasks.matching { it.name.matches(Regex("pre\\w*ReleaseBuild")) }.configureEach {
-    val proot = file("src/main/jniLibs/arm64-v8a/libproot.so")
-    doFirst { check(proot.exists()) { "$proot is missing; run scripts/fetch-proot.sh" } }
+    val tawcroot = file("src/main/jniLibs/arm64-v8a/libtawcroot.so")
+    doFirst { check(tawcroot.exists()) { "$tawcroot is missing; run python3 scripts/build-tawcroot.py" } }
 }
 
 // Gitignored libraries don't follow a pull. CI lints a debug build without any.
 tasks.matching { it.name.matches(Regex("pre\\w*(Debug|Release)Build")) }.configureEach {
     val libs = file("src/main/jniLibs/arm64-v8a")
     val root = rootProject.projectDir
-    val sources = listOf(rootProject.file("scripts/fetch-proot.sh")) +
-        rootProject.fileTree("patches/proot").files.filter { !it.name.startsWith(".") }.sortedBy { it.relativeTo(root).invariantSeparatorsPath }
+    val script = rootProject.file("scripts/build-tawcroot.py")
+    val sources = rootProject.fileTree("tawcroot") { include("src/**", "include/**") }
+    inputs.file(script)
     inputs.files(sources)
     doFirst {
-        if (!File(libs, "libproot.so").exists()) return@doFirst
+        if (!File(libs, "libtawcroot.so").exists()) return@doFirst
         val digest = MessageDigest.getInstance("SHA-256")
-        sources.forEach { digest.update(it.readBytes()) }
+        val files = sources.files.filter { it.isFile }.map { it.relativeTo(root).invariantSeparatorsPath to it }
+        val ordered = files.sortedBy { it.first }
+        for ((rel, file) in ordered) {
+            digest.update(rel.toByteArray(Charsets.UTF_8))
+            digest.update(0)
+            digest.update(file.readBytes())
+        }
+        digest.update(script.readBytes())
         val now = digest.digest().joinToString("") { "%02x".format(it) }
         val built = File(libs, ".source").takeIf { it.isFile }?.readText()?.trim()
-        check(built == now) { "$libs was built from an older patches/proot or scripts/fetch-proot.sh; run scripts/fetch-proot.sh" }
-        val pinned = sources.first().readLines().first { it.startsWith("PROOT=") }.substringAfter('=')
-        val binary = File(libs, "libproot.so").readBytes().toString(Charsets.ISO_8859_1)
-        check("\u0000$pinned\u0000" in binary) { "$libs/libproot.so is not proot $pinned; run scripts/fetch-proot.sh" }
+        check(built == now) { "$libs/libtawcroot.so was built from an older tawcroot source or build script; run python3 scripts/build-tawcroot.py" }
     }
 }
 
@@ -142,6 +145,13 @@ tasks.matching { it.name.matches(Regex("pre\\w*(Debug|Release)Build")) }.configu
     inputs.file(script)
     doFirst {
         check(aar.isFile) { "$aar is missing; run scripts/fetch-sherpa.sh" }
+        if (!source.exists() && script.readLines().contains("SHERPA_TAG=v2.0.3")) {
+            val sha = MessageDigest.getInstance("SHA-256").digest(aar.readBytes()).joinToString("") { "%02x".format(it) }
+            check(sha == "4c766e2e74c9d33d595338c21fe3b305c73ba45d47e96a235675c33142a2ec50") {
+                "Unexpected Sherpa-ONNX 2.0.3 AAR. Run scripts/fetch-sherpa.sh"
+            }
+            return@doFirst
+        }
         val now = MessageDigest.getInstance("SHA-256").digest(script.readBytes()).joinToString("") { "%02x".format(it) }
         check(source.takeIf { it.isFile }?.readText()?.trim() == now) { "$aar was built by an older scripts/fetch-sherpa.sh; run it again" }
     }

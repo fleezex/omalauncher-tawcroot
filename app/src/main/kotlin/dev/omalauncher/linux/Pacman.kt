@@ -34,7 +34,7 @@ internal fun packageName(dir: String) = dir.substringBeforeLast('-').substringBe
 
 class Pacman(
     private val context: Context,
-    private val proot: Proot,
+    private val guest: Guest,
 ) {
     val lock = Mutex()
 
@@ -42,7 +42,7 @@ class Pacman(
 
     val revision = mutableIntStateOf(0)
 
-    private val localDb = File(proot.rootfs, "var/lib/pacman/local")
+    private val localDb = File(guest.rootfs, "var/lib/pacman/local")
 
     suspend fun search(query: String): List<Package> =
         coroutineScope {
@@ -110,11 +110,11 @@ class Pacman(
         }
 
     fun managed(): List<Managed> {
-        val dir = File(proot.rootfs, "usr/local/lib/aur")
+        val dir = File(guest.rootfs, "usr/local/lib/aur")
         return listOf(
             "install.sh" to File(dir, "install.sh"),
             "fakeroot" to File(dir, "bin/fakeroot"),
-            "yay" to File(proot.rootfs, "usr/local/bin/yay"),
+            "yay" to File(guest.rootfs, "usr/local/bin/yay"),
         ).map { (asset, target) ->
             Managed.asset(context, "aur/$asset", target, Policy.Owned, executable = true)
         }
@@ -122,7 +122,7 @@ class Pacman(
 
     suspend fun remove(name: String) = run(name, R.string.linux_job_removing, "pacman -Rns --noconfirm ${shellQuote(name)}")
 
-    private val shell = GuestShell(proot)
+    private val shell = GuestShell(guest)
 
     private suspend fun output(script: String): String =
         runCatching { shell.run(script, timeoutSeconds = 30).out }.getOrElse {
@@ -135,7 +135,7 @@ class Pacman(
         @StringRes action: Int,
         script: String,
     ): Boolean {
-        val (ok, _) = proot.trackedJob(action, script, lock) { if (it == JobState.Idle) states.remove(name) else states[name] = it }
+        val (ok, _) = guest.trackedJob(action, script, lock) { if (it == JobState.Idle) states.remove(name) else states[name] = it }
         Log.i(TAG, "${context.getString(action)} $name: ${if (ok) "ok" else "failed"}")
         revision.intValue++
         return ok

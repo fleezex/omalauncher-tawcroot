@@ -56,7 +56,7 @@ static void release(char **list) {
 }
 
 // {master fd, pid}, or null with nothing left open. Without leader, the program starts in a process group of its own
-// and is expected to lead its session itself (the guest's `setsid -c`: proot, which runs it, ignores the hangup).
+// and is expected to lead its session itself (the built-in terminal lets the pty child lead it).
 JNIEXPORT jintArray JNICALL FN(start)(JNIEnv *env, jclass cls, jobjectArray jargv, jobjectArray jenv, jstring jcwd, jint rows,
                                       jint cols, jboolean leader) {
     (void)cls;

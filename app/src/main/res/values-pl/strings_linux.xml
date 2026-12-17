@@ -165,9 +165,6 @@
     <string name="linux_retry">ponów</string>
     <string name="linux_gpu_turn_off">wyłącz</string>
     <string name="linux_gpu_turn_on">włącz</string>
-    <string name="linux_cpu_pinning_title">szybkie wywołania systemowe</string>
-    <string name="linux_cpu_pinning_on">wł. · trzyma Linuksa na jednym szybkim rdzeniu CPU · dla programów uruchamianych od teraz</string>
-    <string name="linux_cpu_pinning_off">wył. · dla programów uruchamianych od teraz</string>
     <string name="linux_session_title">sesja</string>
     <string name="linux_session_running">działa · aplikacje Linuksa, terminale i agenci działają</string>
     <string name="linux_session_starting">uruchamianie…</string>
@@ -226,9 +223,7 @@
     <string name="licenses_website">strona internetowa</string>
     <string name="licenses_source">kod źródłowy</string>
     <!-- What each open source component does in the app, after its license. -->
-    <string name="licenses_use_proot">uruchamia opcjonalny system Linux</string>
-    <string name="licenses_use_talloc">alokator pamięci używany przez PRoot</string>
-    <string name="licenses_use_shmem">pamięć współdzielona dla PRoot</string>
+    <string name="licenses_use_tawcroot">uruchamia opcjonalny system Linux</string>
     <string name="licenses_use_mesa">OpenGL na GPU Adreno w opcjonalnym systemie Linux</string>
     <string name="licenses_use_wayland">pliki protokołu dołączone do Mesa</string>
     <string name="licenses_use_omarchy">kolory motywów dołączone na pierwsze uruchomienie</string>

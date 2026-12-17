@@ -3,7 +3,7 @@ package dev.omalauncher.theme
 import androidx.annotation.WorkerThread
 import dev.omalauncher.storage.LauncherData
 import android.system.Os
-import dev.omalauncher.linux.Proot
+import dev.omalauncher.linux.Guest
 import dev.omalauncher.linux.TerminalFont
 import dev.omalauncher.linux.run
 import dev.omalauncher.upgrade.Managed
@@ -13,10 +13,10 @@ import java.io.File
 
 /** What omarchy-theme-set would write inside the guest, plus configs for Omarchy's terminal apps. */
 class GuestThemeConfig(
-    private val proot: Proot,
+    private val guest: Guest,
     private val omarchyDir: File,
 ) {
-    private val home = proot.home
+    private val home = guest.home
     private val templatesDir = File(omarchyDir, "default/themed")
     private val currentDir = File(home, ".local/state/omarchy/current")
 
@@ -34,7 +34,7 @@ class GuestThemeConfig(
             val colors = if (tpl.name == "foot.ini.tpl") footColors(theme.colors) else theme.colors
             if (!out.exists()) out.writeText(Templates.render(tpl.readText(), colors))
         }
-        symlink("${Proot.GUEST_HOME}/.local/state/omarchy/current/theme/btop.theme", File(home, ".config/btop/themes/current.theme"))
+        symlink("${Guest.GUEST_HOME}/.local/state/omarchy/current/theme/btop.theme", File(home, ".config/btop/themes/current.theme"))
         // Like omarchy-theme-set-claude and -pi; both agents reload the file, so running sessions recolor too.
         // Claude Code's is there to pick in /theme once it has been run.
         if (File(home, ".claude").isDirectory) copyTheme(File(themeDir, "claude.json"), ".claude/themes/omarchy.json")
@@ -50,7 +50,7 @@ class GuestThemeConfig(
 
     /** Mirrors Omarchy's ~/.local/state/omarchy/current/background symlink. */
     fun linkBackground(file: File) {
-        proot.guestPath(file)?.let { symlink(it, File(currentDir, "background")) }
+        guest.guestPath(file)?.let { symlink(it, File(currentDir, "background")) }
     }
 
     private fun symlink(
@@ -86,7 +86,7 @@ class GuestThemeConfig(
         }
         // btop rewrites its config on exit; from then on it's the user's.
         copy("config/btop/btop.conf", ".config/btop/btop.conf")
-        files.add(Managed.text(File(proot.rootfs, "usr/local/bin/btop"), Policy.Owned, executable = true) { BTOP })
+        files.add(Managed.text(File(guest.rootfs, "usr/local/bin/btop"), Policy.Owned, executable = true) { BTOP })
         copy("icon.txt", ".config/omarchy/branding/about.txt")
         copy("config/starship.toml", ".config/starship.toml")
         copy("config/lazygit/config.yml", ".config/lazygit/config.yml")
@@ -128,13 +128,13 @@ class GuestThemeConfig(
                 emit("19", "selection_foreground")
                 for (i in 0..15) c["color$i"]?.let { append("\u001b]4;$i;$it\u0007") }
             }
-        proot.hostFile("/tmp/omarchy-osc").writeText(osc)
+        guest.hostFile("/tmp/omarchy-osc").writeText(osc)
         val script =
             "for p in \$(pgrep -x foot); do for c in \$(pgrep -P \$p); do " +
                 "t=\$(readlink /proc/\$c/fd/1); case \$t in /dev/pts/*) cat /tmp/omarchy-osc > \$t;; esac; done; done; " +
                 // Like omarchy-restart-btop: btop reloads its theme on SIGUSR2.
                 "pkill -SIGUSR2 btop; true"
-        runCatching { proot.run(script) }
+        runCatching { guest.run(script) }
     }
 
     private companion object {
@@ -228,7 +228,7 @@ private val OMARCHY_LINES =
 
 private val CPU_COMMAND = Regex(""""type": "command",(\s*"key": "[^"]*",\s*"keyColor": "[^"]*"),\s*"text": "omarchy-branding-about-cpu name"""")
 
-/** /var/log's birth time, which proot reports as 0: OS Age said 20785 days. */
+/** /var/log's birth time, which tawcroot reports as 0: OS Age said 20785 days. */
 private const val INSTALLED_BIRTH = "\$(stat -c %W /var/log)"
 
 /** The time of pacman's first log line instead, which setup writes: `[2026-11-28T13:00:47+0100] [PACMAN] ...`. */

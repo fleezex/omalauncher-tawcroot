@@ -1,11 +1,17 @@
-# Omalauncher
+# Omalauncher Tawcroot
+
+A fork of [Omalauncher](https://github.com/SimonSchubert/Omalauncher) that runs
+the Linux guest under [tawcroot](https://github.com/wmww/tawc) instead of proot:
+a rootless chroot built on seccomp/SIGSYS traps, with no ptrace and no user
+namespaces. That makes it work on phones where proot's ptrace is blocked or
+slow, and keeps every Omalauncher feature: the Omarchy look, themes, widgets,
+coding agents, and Linux windows as their own Android tasks. Not affiliated
+with Omalauncher, Omarchy or Arch Linux.
 
 An Android home screen with the look of [Omarchy](https://omarchy.org), and an
-optional Arch Linux ARM system next to your phone apps. Omalauncher runs the
-system under proot, without root, and is its Wayland compositor: every Linux
+optional Arch Linux ARM system next to your phone apps. This fork runs the
+system under tawcroot, without root, and is its Wayland compositor: every Linux
 window opens as its own Android task, with its own card in Recents.
-
-<a href="https://play.google.com/store/apps/details?id=dev.omalauncher"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="80"></a>
 
 <p>
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01.png" width="24%" alt="The manga face">
@@ -125,7 +131,7 @@ itself, so Omarchy's Super+Space and Super+Enter can't be used.
 ## Building
 
 ```sh
-./scripts/fetch-proot.sh          # Termux's proot, built with patches/proot -> app/src/main/jniLibs (needs bsdtar, python3)
+python3 scripts/build-tawcroot.py  # tawcroot/ -> app/src/main/jniLibs (needs the Android NDK)
 JAVA_HOME=<JDK 17> ./scripts/fetch-sherpa.sh  # sherpa-onnx, voice's speech recognition -> app/libs (needs unzip)
 ./gradlew :app:installFossDebug
 # optional: skip the 830 MB download on the device
@@ -153,16 +159,15 @@ In debug builds you can launch guest commands with
 - `art/`: SVG masters for the app, agent and store icons
 - `store/`: Play listing sources (screenshot frames, privacy policy)
 - `fastlane/`: the Play listing and the upload lanes
-- `scripts/`: fetching proot and theme colors, rendering icons, screenshots and widget previews
+- `scripts/`: building tawcroot, fetching theme colors, rendering icons, screenshots and widget previews
 
 ## License
 
 MIT, see [LICENSE](LICENSE), for Omalauncher's own code and artwork. The
 coding agents' logos, the symbol font and Omarchy's theme colors are not
 covered; [THIRD_PARTY.md](THIRD_PARTY.md) lists them with their sources and
-licenses. The app also ships proot (GPL-2.0, built from Termux's source with
-`patches/proot`), talloc and libandroid-shmem (LGPL-3.0 and BSD-3-Clause,
-built from source the way Termux builds them) and libghostty-vt (MIT) with what it builds in, listed in
+licenses. The app also ships tawcroot (MIT, vendored from wmww/tawc in `tawcroot/`, built by
+`scripts/build-tawcroot.py`) and libghostty-vt (MIT) with what it builds in, listed in
 the app under settings › licenses.
 
 Omalauncher is an independent project and is not affiliated with or endorsed

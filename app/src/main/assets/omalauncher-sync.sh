@@ -41,7 +41,7 @@
 
 set -euo pipefail
 # sleep without starting a program, where bash has it: on a phone every program
-# started is traced by proot, and the loops below sleep all day.
+# started is run by tawcroot, and the loops below sleep all day.
 enable -f /usr/lib/bash/sleep sleep 2>/dev/null || true
 
 me=${OMALAUNCHER_SYNC_ME:-omalauncher-sync}
@@ -349,7 +349,7 @@ phone_candidates() {
 # agent, X11 or port forwarding, whatever `Host *` says there.
 # Requests to a device share one connection (by its alias, so never another
 # device's that got its address), kept two minutes after the last: a login
-# costs a phone far more than a request, its sshd being traced by proot, and
+# costs a phone far more than a request, its sshd being run by tawcroot, and
 # wakes it. Not while connecting: that one checks who answers, nor where the
 # socket's path would be too long for one.
 phone_ssh() {

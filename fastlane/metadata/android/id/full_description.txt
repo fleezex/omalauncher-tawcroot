@@ -11,7 +11,7 @@ LAYAR UTAMA, WIDGET DAN FACE
 • Laci aplikasi dengan pencarian untuk semua aplikasi Android-mu
 
 ARCH LINUX (OPSIONAL)
-Launcher-nya tetap jalan tanpa Linux. Kalau mau, Omalauncher mengunduh Arch Linux ARM dan menjalankannya dengan proot, tanpa root.
+Launcher-nya tetap jalan tanpa Linux. Kalau mau, Omalauncher mengunduh Arch Linux ARM dan menjalankannya dengan tawcroot, tanpa root.
 • Aplikasi Linux terbuka di jendelanya sendiri, masing-masing dengan kartu sendiri di Terbaru
 • Omalauncher adalah compositor Wayland, jadi aplikasi grafis seperti foot bisa jalan
 • Cari dan instal paket dari Arch Linux ARM dan AUR

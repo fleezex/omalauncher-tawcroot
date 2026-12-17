@@ -34,7 +34,7 @@ private const val TAG = "devicesync"
  */
 class DeviceSync(
     private val context: Context,
-    private val proot: Proot,
+    private val guest: Guest,
     private val ownId: () -> String,
     private val paused: () -> Boolean,
     private val scope: CoroutineScope,
@@ -50,11 +50,11 @@ class DeviceSync(
 
     var showCode by mutableStateOf(false)
 
-    private val stateDir get() = File(proot.rootfs, "root/.local/state/omalauncher/sync")
+    private val stateDir get() = File(guest.rootfs, "root/.local/state/omalauncher/sync")
     private val phonesDir get() = File(stateDir, "phones")
 
     fun managed(): List<Managed> =
-        listOf(Managed.asset(context, SCRIPT, File(proot.rootfs, "usr/local/bin/$COMMAND"), Policy.Owned, executable = true))
+        listOf(Managed.asset(context, SCRIPT, File(guest.rootfs, "usr/local/bin/$COMMAND"), Policy.Owned, executable = true))
 
     @Volatile
     private var linux = false
@@ -130,7 +130,7 @@ class DeviceSync(
             val result =
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        val p = proot.process(env("wait")).start()
+                        val p = guest.start(env("wait"))
                         waiting = p
                         val text = p.inputStream.bufferedReader().readText()
                         if (p.waitFor() == 0) text.lineSequence().firstOrNull { it.startsWith("Connected ") }?.removePrefix("Connected ") else null
@@ -183,7 +183,7 @@ class DeviceSync(
             }
             val code =
                 runCatching {
-                    val p = proot.process(env("follow")).start()
+                    val p = guest.start(env("follow"))
                     follower = p
                     p.inputStream.bufferedReader().forEachLine { Log.i(TAG, it) }
                     p.waitFor()
@@ -294,7 +294,7 @@ class DeviceSync(
 
     private fun writeFound() {
         val text = found.values.joinToString("") { "$it\n" }
-        runCatching { writeAtomically(File(proot.runtimeDir, "omalauncher-devices"), text.toByteArray()) }
+        runCatching { writeAtomically(File(guest.runtimeDir, "omalauncher-devices"), text.toByteArray()) }
     }
 
     private fun env(args: String) =
@@ -305,7 +305,7 @@ class DeviceSync(
             if (!linux || paused()) return@withContext null
             runCatching {
                 val out = StringBuilder()
-                val code = proot.run(env(args)) { out.append(it).append('\n') }
+                val code = guest.run(env(args)) { out.append(it).append('\n') }
                 if (code == 0) out.toString() else null.also { Log.w(TAG, "$args: exit $code: $out") }
             }.getOrNull()
         }

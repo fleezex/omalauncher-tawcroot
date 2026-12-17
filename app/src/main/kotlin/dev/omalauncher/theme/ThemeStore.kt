@@ -19,7 +19,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.content.edit
 import dev.omalauncher.storage.LauncherData
 import dev.omalauncher.R
-import dev.omalauncher.linux.Proot
+import dev.omalauncher.linux.Guest
 import dev.omalauncher.system.assetText
 import dev.omalauncher.ui.Palette
 import dev.omalauncher.ui.decodeForScreen
@@ -83,14 +83,14 @@ sealed interface ThemeDownload {
 /** The guest sees the themes where Omarchy keeps them (~/.local/share/omarchy/themes). */
 class ThemeStore(
     private val context: Context,
-    proot: Proot,
+    guest: Guest,
     private val style: StyleStore,
     private val isLinux: () -> Boolean,
     private val onConfigChanged: () -> Unit,
 ) {
     private val release = OmarchyRelease(LauncherData.omarchyDir(context))
     private val dirs = themeDirs(context)
-    private val guest = GuestThemeConfig(proot, release.dir)
+    private val guestTheme = GuestThemeConfig(guest, release.dir)
     private val prefs = prefs(context)
 
     var themes by mutableStateOf<List<OmarchyTheme>>(emptyList())
@@ -207,13 +207,13 @@ class ThemeStore(
         current = theme
         Palette.apply(theme.colors)
         if (isLinux() && prefs.getString(RENDERED_BY, null) != appStamp(context)) {
-            withContext(Dispatchers.IO) { guest.render(theme) }
+            withContext(Dispatchers.IO) { guestTheme.render(theme) }
             prefs.edit { putString(RENDERED_BY, appStamp(context)) }
         }
         val bg = style.style[Style.BACKGROUND]?.let(theme::backgroundNamed) ?: theme.backgrounds().firstOrNull()
         val stale = wallpaper != null && bg != background
         background = bg
-        if (bg != null && isLinux()) withContext(Dispatchers.IO) { runCatching { guest.linkBackground(bg) } }
+        if (bg != null && isLinux()) withContext(Dispatchers.IO) { runCatching { guestTheme.linkBackground(bg) } }
         refreshLiveWallpaper()
         if (stale && !liveWallpaperActive) wallpaper = decodeWallpaper(bg)
     }
@@ -391,10 +391,10 @@ class ThemeStore(
         if (!isLinux()) return
         withContext(Dispatchers.IO) {
             runCatching {
-                guest.render(theme)
+                guestTheme.render(theme)
                 prefs.edit { putString(RENDERED_BY, appStamp(context)) }
                 onConfigChanged()
-                guest.recolorTerminals(theme)
+                guestTheme.recolorTerminals(theme)
             }.onFailure { Log.e(TAG, "theme ${theme.name} not written to the guest", it) }
         }
     }
@@ -403,8 +403,8 @@ class ThemeStore(
     suspend fun renderGuest() {
         val theme = current ?: return
         withContext(Dispatchers.IO) {
-            guest.render(theme)
-            background?.let(guest::linkBackground)
+            guestTheme.render(theme)
+            background?.let(guestTheme::linkBackground)
         }
         prefs.edit { putString(RENDERED_BY, appStamp(context)) }
     }
@@ -417,7 +417,7 @@ class ThemeStore(
     private suspend fun showBackground(file: File?) {
         background = file
         wallpaper = if (liveWallpaperActive) null else decodeWallpaper(file)
-        if (file != null && isLinux()) withContext(Dispatchers.IO) { guest.linkBackground(file) }
+        if (file != null && isLinux()) withContext(Dispatchers.IO) { guestTheme.linkBackground(file) }
         changeListeners.forEach { it() }
     }
 
@@ -478,7 +478,7 @@ class ThemeStore(
      * Guest configs for Omarchy's apps, in the current theme's colors. Before
      * [load] ran, the saved theme's: leaving them out would count as removing them.
      */
-    fun managed() = guest.managed(current ?: savedTheme())
+    fun managed() = guestTheme.managed(current ?: savedTheme())
 
     private fun savedTheme(): OmarchyTheme? = runCatching { dirs.load(picked) }.getOrNull()
 

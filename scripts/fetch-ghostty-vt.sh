@@ -3,7 +3,7 @@
 # ghostty's source at a pinned release, with a pinned Zig. Leaves it in app/src/main/cpp/ghostty-vt (gitignored):
 # include/ (its C headers), arm64-v8a/libghostty-vt.a for the app and host/libghostty-vt.a for the JVM tests
 # (HostNative). Without it the app builds without the built-in terminal and its tests are skipped.
-# Needs the Android NDK (NDK_VERSION in scripts/fetch-proot.sh) and git. Zig is downloaded into build/zig;
+# Needs the Android NDK (NDK_VERSION in scripts/build-tawcroot.py) and git. Zig is downloaded into build/zig;
 # Zig itself fetches the library's five dependencies, pinned by content hash in ghostty's build.zig.zon.
 # HOST=0 skips the host build (release builds don't need it).
 set -euo pipefail
@@ -31,7 +31,7 @@ esac
 # The app's minSdk (app/build.gradle.kts): the API level the library links against.
 API=29
 
-NDK_VERSION="$(sed -n 's/^NDK_VERSION=//p' "$ROOT/scripts/fetch-proot.sh")"
+NDK_VERSION="$(sed -n 's/^NDK_VERSION = "\(.*\)"/\1/p' "$ROOT/scripts/build-tawcroot.py")"
 SDK="${ANDROID_HOME:-$(sed -n 's/^sdk\.dir=//p' "$ROOT/local.properties" 2>/dev/null)}"
 # Not ANDROID_NDK_HOME from the environment: CI runners point it at an older default NDK.
 NDK="$SDK/ndk/$NDK_VERSION"

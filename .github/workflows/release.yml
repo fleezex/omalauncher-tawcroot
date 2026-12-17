@@ -41,12 +41,11 @@ jobs:
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "notes=$notes" >> "$GITHUB_OUTPUT"
 
-      - name: Fetch proot
+      - name: Build tawcroot
         run: |
-          sudo apt-get update -q && sudo apt-get install -yq libarchive-tools
-          ndk=$(sed -n 's/^NDK_VERSION=//p' scripts/fetch-proot.sh)
+          ndk=$(sed -n 's/^NDK_VERSION = "\(.*\)"/\1/p' scripts/build-tawcroot.py)
           [ -d "$ANDROID_HOME/ndk/$ndk" ] || yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" >/dev/null
-          scripts/fetch-proot.sh
+          python3 scripts/build-tawcroot.py
 
       # libghostty-vt, omaterminal's engine: in the APK and in the tests, as in CI. Built fresh, without CI's cache.
       - name: Build libghostty-vt

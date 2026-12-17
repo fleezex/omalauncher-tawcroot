@@ -4,7 +4,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.annotation.MainThread
 import dev.omalauncher.linux.Agent
-import dev.omalauncher.linux.Proot
+import dev.omalauncher.linux.Guest
 import dev.omalauncher.terminal.TerminalSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -14,7 +14,7 @@ import kotlinx.coroutines.async
 /** Android may make an activity again while it's in Recents: a window outlives that. */
 @MainThread
 class TerminalWindows(
-    private val proot: Proot,
+    private val guest: Guest,
     private val scope: CoroutineScope,
 ) {
     class Window internal constructor(
@@ -56,7 +56,7 @@ class TerminalWindows(
         cellHeight: Int,
     ): TerminalSession =
         TerminalSession
-            .guest(proot, window.command, cols, rows, cellWidth, cellHeight, onExit = { main.post { end(window) } })
+            .guest(guest, window.command, cols, rows, cellWidth, cellHeight, onExit = { main.post { end(window) } })
             .also { window.session = it }
 
     private val main = Handler(Looper.getMainLooper())
@@ -78,7 +78,7 @@ class TerminalWindows(
 
     suspend fun faces(family: String): TerminalFaces {
         val known = faces?.takeIf { it.first == family }
-        val loading = known ?: (family to scope.async(Dispatchers.IO) { TerminalFaces.load(proot, family) }).also { faces = it }
+        val loading = known ?: (family to scope.async(Dispatchers.IO) { TerminalFaces.load(guest, family) }).also { faces = it }
         return loading.second.await().also { if (it === TerminalFaces.Fallback && faces === loading) faces = null }
     }
 

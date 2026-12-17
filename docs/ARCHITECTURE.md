@@ -2,7 +2,7 @@
 
 How Omalauncher is put together, for anyone working on it.
 
-An Android home-screen launcher that runs Arch Linux ARM under proot and acts
+An Android home-screen launcher that runs Arch Linux ARM under tawcroot and acts
 as its Wayland compositor. The home screen (widgets, pinned apps, the bar
 and its app list) is Jetpack Compose; every Linux window opens as its own Android task,
 so it gets a Recents card and behaves like a separate app.
@@ -13,10 +13,10 @@ Everything else is offered as an install from settings › linux and wherever
 it appears: Linux apps, terminal widgets, coding agents, pacman and Files.
 Widgets that need Linux (`Program.needsLinux`: cmd, stream and file sources that aren't `optional`, `Terminal`,
 run/terminal/app actions, `requires`) show as placeholders in their cells until
-it's installed. Removing Linux deletes `files/arch` only.
+it's installed. Removing Linux deletes `files/arch` and `files/tawcroot` only.
 
 Launcher data that the guest also uses lives outside the rootfs and is bound
-into it by proot (`storage/LauncherData.kt`), so installing or removing Linux
+into it by tawcroot (`storage/LauncherData.kt`), so installing or removing Linux
 never touches it: `files/omarchy` is `~/.local/share/omarchy` and
 `files/widgets` is `~/.config/omalauncher/widgets`.
 
@@ -58,7 +58,7 @@ a module folder; the OWL language is under
   text-input-v3 for where a client's text cursor is) and
   `WindowRenderer`, which draws one window into its activity's SurfaceView
   (or, for a widget's `Terminal`, into a TextureView in the tile)
-- `linux/`: proot, the rootfs setup and its update steps, pacman, coding
+- `linux/`: tawcroot, the rootfs setup and its update steps, pacman, coding
   agents, and the bridges to Android (audio, URLs, /proc)
 - `ui/`: Compose. The package itself holds what every screen shares (the
   palette, panels and dialogs, icons, key focus, the keyboard); `home/` is the
@@ -198,7 +198,7 @@ Vulkan WSI. The patched libraries live under `/usr/local/omalauncher-mesa`,
 off the default linker path. Frames still arrive as wl_shm buffers
 (`MESA_VK_WSI_DEBUG=sw`), so the compositor is the same either way.
 
-`linux/Gpu.kt` only switches guest apps to the GPU (`Proot.graphicsEnv`)
+`linux/Gpu.kt` only switches guest apps to the GPU (`Guest.graphicsEnv`)
 after a check passes (vulkaninfo finds PanVK or Turnip, eglinfo gets zink),
 and checks again after every system update; if that fails, the ICD manifest
 is removed and apps render in software (llvmpipe). Software mode sets `LIBGL_ALWAYS_SOFTWARE=1`, and `VK_ICD_FILENAMES` and `VK_DRIVER_FILES` to
@@ -273,11 +273,11 @@ is 180), keeping what arrived across interrupted attempts.
 
 Guest processes die with the app, so the Wayland protocol, the socket and the
 guest environment carry no state across an update. A guest command's leftover
-children die when it exits (`--kill-on-exit`), except an app's, whose command
-may only start it (`Proot.process`, `Runtime.launchApp`).
+children die when its session exits, except an app's, whose command
+may only start it (`Guest.start`, `Runtime.launchApp`).
 
 Settings › Linux can stop an installed Linux (`Runtime.stopLinux`): every
-guest process is killed, the foreground service goes, and `Proot.process`
+guest process is killed, the foreground service goes, and `Guest.start`
 refuses to start another until it's started again. The `linux_stopped`
 preference keeps it stopped across restarts; meanwhile the Wayland server and
 the bridges stay up, and whatever needs Linux opens its settings.

@@ -111,9 +111,6 @@
     <string name="linux_retry">ลองอีกครั้ง</string>
     <string name="linux_gpu_turn_off">ปิด</string>
     <string name="linux_gpu_turn_on">เปิด</string>
-    <string name="linux_cpu_pinning_title">system call แบบเร็ว</string>
-    <string name="linux_cpu_pinning_on">เปิด · ให้ Linux ทำงานบนคอร์ CPU ที่เร็วคอร์เดียว · มีผลกับโปรแกรมที่เริ่มตั้งแต่นี้ไป</string>
-    <string name="linux_cpu_pinning_off">ปิด · มีผลกับโปรแกรมที่เริ่มตั้งแต่นี้ไป</string>
     <string name="linux_session_title">เซสชัน</string>
     <string name="linux_session_running">กำลังทำงาน · แอป Linux เทอร์มินัล และเอเจนต์ใช้งานได้</string>
     <string name="linux_session_starting">กำลังเริ่ม…</string>
@@ -152,9 +149,7 @@
     <string name="licenses_header">Omalauncher %1$s · © 2026 Simon Schubert\n\nมีซอฟต์แวร์โอเพนซอร์สด้านล่างนี้รวมอยู่ด้วย</string>
     <string name="licenses_website">เว็บไซต์</string>
     <string name="licenses_source">ซอร์สโค้ด</string>
-    <string name="licenses_use_proot">เรียกใช้ระบบ Linux ซึ่งเป็นส่วนเสริม</string>
-    <string name="licenses_use_talloc">ตัวจัดสรรหน่วยความจำที่ PRoot ใช้</string>
-    <string name="licenses_use_shmem">หน่วยความจำที่ใช้ร่วมกันสำหรับ PRoot</string>
+    <string name="licenses_use_tawcroot">เรียกใช้ระบบ Linux ซึ่งเป็นส่วนเสริม</string>
     <string name="licenses_use_mesa">OpenGL บน GPU Adreno ในระบบ Linux ซึ่งเป็นส่วนเสริม</string>
     <string name="licenses_use_wayland">ไฟล์โปรโตคอลที่มาพร้อม Mesa</string>
     <string name="licenses_use_omarchy">สีของธีมที่มาพร้อมแอปสำหรับการเปิดครั้งแรก</string>

@@ -67,7 +67,7 @@ class Input(
     fun addKeyboard(k: KeyboardResource) {
         keyboards += k
         sendKeymap(k)
-        // wl_keyboard: rate 0 disables client-side repeat. Under proot a client can stall long enough for
+        // wl_keyboard: rate 0 disables client-side repeat. Under tawcroot a client can stall long enough for
         // its repeat timer to fire many times before it sees the release.
         if (k.version >= 4) k.send(k.event(5).int(0).int(0))
         val focus = keyboardFocus

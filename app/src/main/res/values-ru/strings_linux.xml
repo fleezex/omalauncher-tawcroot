@@ -127,9 +127,6 @@
     <string name="linux_retry">повторить</string>
     <string name="linux_gpu_turn_off">выключить</string>
     <string name="linux_gpu_turn_on">включить</string>
-    <string name="linux_cpu_pinning_title">быстрые системные вызовы</string>
-    <string name="linux_cpu_pinning_on">вкл · Linux работает на одном быстром ядре процессора · для программ, запущенных после включения</string>
-    <string name="linux_cpu_pinning_off">выкл · для программ, запущенных после выключения</string>
     <string name="linux_session_title">сеанс</string>
     <string name="linux_session_running">работает · Linux-приложения, терминалы и агенты доступны</string>
     <string name="linux_session_starting">запускается…</string>
@@ -176,9 +173,7 @@
     <string name="licenses_header">Omalauncher %1$s · © 2026 Simon Schubert\n\nВ него входит открытое ПО, перечисленное ниже.</string>
     <string name="licenses_website">сайт</string>
     <string name="licenses_source">исходный код</string>
-    <string name="licenses_use_proot">запускает необязательную систему Linux</string>
-    <string name="licenses_use_talloc">распределитель памяти для PRoot</string>
-    <string name="licenses_use_shmem">общая память для PRoot</string>
+    <string name="licenses_use_tawcroot">запускает необязательную систему Linux</string>
     <string name="licenses_use_mesa">OpenGL на GPU Adreno в необязательной системе Linux</string>
     <string name="licenses_use_wayland">файлы протоколов, входящие в Mesa</string>
     <string name="licenses_use_omarchy">цвета тем для первого запуска</string>

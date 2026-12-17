@@ -11,7 +11,7 @@ PLOCHA, WIDGETY A OBRAZOVKY
 • Zásuvka aplikací s vyhledáváním ve všech aplikacích pro Android
 
 ARCH LINUX (VOLITELNÝ)
-Launcher funguje i bez něj. Pokud ho chcete, Omalauncher stáhne Arch Linux ARM a spustí ho přes proot, bez rootu.
+Launcher funguje i bez něj. Pokud ho chcete, Omalauncher stáhne Arch Linux ARM a spustí ho přes tawcroot, bez rootu.
 • Linuxové aplikace se otevírají ve vlastních oknech, každá s vlastní kartou v nedávných aplikacích
 • Omalauncher je kompozitor Waylandu, takže fungují i grafické aplikace jako foot
 • Vyhledávání a instalace balíčků z Arch Linux ARM a AUR

@@ -11,7 +11,7 @@ Tokyo Night、Catppuccin、Gruvbox、Nord、Rose Pine、Kanagawa、Everforest �
 • すべての Android アプリを検索できるアプリドロワー
 
 ARCH LINUX（任意）
-ランチャーは Linux なしでも使えます。必要な場合は、Omalauncher が Arch Linux ARM をダウンロードし、proot で動かします。root 化は不要です。
+ランチャーは Linux なしでも使えます。必要な場合は、Omalauncher が Arch Linux ARM をダウンロードし、tawcroot で動かします。root 化は不要です。
 • Linux アプリはそれぞれ独立したウィンドウで開き、最近使ったアプリの画面にも 1 枚ずつカードが並びます
 • Omalauncher 自身が Wayland コンポジタなので、foot などのグラフィカルなアプリも動きます
 • Arch Linux ARM と AUR のパッケージを検索してインストール

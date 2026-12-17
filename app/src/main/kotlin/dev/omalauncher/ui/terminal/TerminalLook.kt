@@ -6,7 +6,7 @@ import android.graphics.fonts.FontFamily
 import android.graphics.fonts.FontStyle
 import android.util.Log
 import androidx.annotation.WorkerThread
-import dev.omalauncher.linux.Proot
+import dev.omalauncher.linux.Guest
 import dev.omalauncher.linux.run
 import dev.omalauncher.linux.shellQuote
 import java.io.File
@@ -49,13 +49,13 @@ class TerminalFaces(
 
         @WorkerThread
         fun load(
-            proot: Proot,
+            guest: Guest,
             family: String,
         ): TerminalFaces {
             val files = ArrayList<String>()
-            runCatching { proot.run(script(family)) { line -> files += line.trim() } }.onFailure { Log.w(TAG, "can't ask fontconfig", it) }
+            runCatching { guest.run(script(family)) { line -> files += line.trim() } }.onFailure { Log.w(TAG, "can't ask fontconfig", it) }
             if (files.size < 4) return Fallback
-            val (regular, bold, italic, boldItalic) = files.take(4).map { it.takeIf(String::isNotEmpty)?.let(proot::hostFile) }
+            val (regular, bold, italic, boldItalic) = files.take(4).map { it.takeIf(String::isNotEmpty)?.let(guest::hostFile) }
             val base = regular?.let(::font) ?: return Fallback
             val own = setOf(regular, bold, italic, boldItalic)
             val fallbacks =
@@ -63,7 +63,7 @@ class TerminalFaces(
                     .drop(4)
                     .asSequence()
                     .filter { it.isNotEmpty() }
-                    .map(proot::hostFile)
+                    .map(guest::hostFile)
                     .filter { it !in own }
                     .distinct()
                     .take(FALLBACKS)

@@ -11,7 +11,7 @@ SCHERMATA HOME, WIDGET E WIDGET A SCHERMO INTERO
 • Un elenco app con ricerca per tutte le tue app Android
 
 ARCH LINUX (FACOLTATIVO)
-Il launcher funziona anche senza. Se lo vuoi, Omalauncher scarica Arch Linux ARM e lo esegue con proot, senza root.
+Il launcher funziona anche senza. Se lo vuoi, Omalauncher scarica Arch Linux ARM e lo esegue con tawcroot, senza root.
 • Le app Linux si aprono in finestre proprie, ognuna con la sua scheda tra le app recenti
 • Omalauncher è il compositor Wayland, quindi funzionano anche app grafiche come foot
 • Cerca e installa pacchetti da Arch Linux ARM e dall’AUR

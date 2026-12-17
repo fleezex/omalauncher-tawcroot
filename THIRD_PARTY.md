@@ -60,10 +60,11 @@ It is installed into the Linux guest when GPU acceleration is turned on for an A
 
 ## Bundled at build time
 
-`scripts/fetch-proot.sh` builds pinned versions of PRoot (GPL-2.0, Termux's fork),
-talloc (LGPL-3.0) and libandroid-shmem (BSD-3-Clause) from source; they are not in this
-repository. The app lists every component it ships, with its license, under
-settings › licenses (`ui/settings/LicensesScreen.kt`, texts in `app/src/main/assets/licenses/`).
+`tawcroot/` vendors [tawcroot](https://github.com/wmww/tawc) commit
+`30462e6943727d2d11e4a73044ead165ce9876a0` (MIT, Copyright (c) 2026 Sophie Winter),
+patched for Omalauncher and built by `scripts/build-tawcroot.py`. The app lists every
+component it ships, with its license, under settings › licenses
+(`ui/settings/LicensesScreen.kt`).
 
 ## Google Play In-App Updates
 

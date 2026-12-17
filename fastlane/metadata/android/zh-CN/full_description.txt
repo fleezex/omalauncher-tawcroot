@@ -11,7 +11,7 @@ Omalauncher 是一款适合键盘操作的主屏幕，把 Omarchy 的外观带�
 • 带搜索的应用抽屉，收纳你所有的 Android 应用
 
 ARCH LINUX（可选）
-不装 Linux 也能用。需要的话，Omalauncher 会下载 Arch Linux ARM，并用 proot 运行，无需 root。
+不装 Linux 也能用。需要的话，Omalauncher 会下载 Arch Linux ARM，并用 tawcroot 运行，无需 root。
 • Linux 应用在各自的窗口中打开，在最近任务里各有一张卡片
 • Omalauncher 就是 Wayland 合成器，所以 foot 等图形应用都能运行
 • 搜索并安装 Arch Linux ARM 和 AUR 中的软件包

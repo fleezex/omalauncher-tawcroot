@@ -13,11 +13,11 @@ private const val MAX_BACKOFF_MS = 60_000L
  * has no login for. Without one every GTK app and Chromium complained that
  * it couldn't reach the bus, and what needs it (the portals, settings shared
  * between an app's windows) didn't work. One dbus-daemon runs for as long as
- * Linux does, at the address [Proot] puts into every guest command's
+ * Linux does, at the address [Guest] puts into every guest command's
  * environment. Services start on it on demand, as their packages register them.
  */
 class SessionBus(
-    private val proot: Proot,
+    private val guest: Guest,
 ) {
     private var running = false
     private val runLock = Object()
@@ -43,7 +43,7 @@ class SessionBus(
             val started = SystemClock.elapsedRealtime()
             val code =
                 runCatching {
-                    proot.run("exec dbus-daemon --session --address=$ADDRESS --nofork --nopidfile") { Log.i(TAG, "[dbus-daemon] $it") }
+                    guest.run("exec dbus-daemon --session --address=$ADDRESS --nofork --nopidfile") { Log.i(TAG, "[dbus-daemon] $it") }
                 }.getOrElse { -1 }
             if (SystemClock.elapsedRealtime() - started > MAX_BACKOFF_MS) backoff = 1000L
             Log.w(TAG, "dbus-daemon exited $code; restarting in ${backoff / 1000} s")
@@ -54,6 +54,6 @@ class SessionBus(
 
     companion object {
         /** DBUS_SESSION_BUS_ADDRESS in the guest: where systemd puts a user's bus, so what looks there without asking finds it too. */
-        const val ADDRESS = "unix:path=${Proot.GUEST_RUNTIME_DIR}/bus"
+        const val ADDRESS = "unix:path=${Guest.GUEST_RUNTIME_DIR}/bus"
     }
 }

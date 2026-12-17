@@ -116,7 +116,7 @@ private fun InstallOffer(runtime: Runtime) {
 @Composable
 private fun Installed(runtime: Runtime) {
     var size by remember { mutableStateOf<Long?>(null) }
-    LaunchedEffect(Unit) { size = withContext(Dispatchers.IO) { diskUsage(runtime.proot.rootfs) } }
+    LaunchedEffect(Unit) { size = withContext(Dispatchers.IO) { diskUsage(runtime.guest.rootfs) + diskUsage(runtime.guest.store) } }
     var confirm by remember { mutableStateOf(false) }
     Row(
         Modifier.card(),
@@ -136,8 +136,6 @@ private fun Installed(runtime: Runtime) {
         Spacer(Modifier.height(8.dp))
         GpuRow(runtime)
     }
-    Spacer(Modifier.height(8.dp))
-    CpuPinningRow(runtime)
     Spacer(Modifier.height(16.dp))
     val ask = remember { FocusRequester() }
     val cancel = remember { FocusRequester() }
@@ -238,27 +236,6 @@ private fun GpuRow(runtime: Runtime) {
             }
         }
         JobLog(state)
-    }
-}
-
-@Composable
-private fun CpuPinningRow(runtime: Runtime) {
-    val proot = runtime.proot
-    val on = proot.cpuPinning
-    Row(Modifier.card(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            BasicText(stringResource(R.string.linux_cpu_pinning_title), style = Mono.copy(fontSize = TextSize.Item))
-            BasicText(
-                stringResource(if (on) R.string.linux_cpu_pinning_on else R.string.linux_cpu_pinning_off),
-                style = Mono.copy(color = if (on) Palette.green else Palette.muted, fontSize = TextSize.Small),
-            )
-        }
-        val passed = Modifier.takesPassedKeys().passesKeys()
-        if (on) {
-            BracketAction(stringResource(R.string.linux_gpu_turn_off), Palette.red, passed) { proot.changeCpuPinning(false) }
-        } else {
-            BracketAction(stringResource(R.string.linux_gpu_turn_on), Palette.accent, passed) { proot.changeCpuPinning(true) }
-        }
     }
 }
 

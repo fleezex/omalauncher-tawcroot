@@ -125,9 +125,6 @@
     <string name="linux_retry">tentar de novo</string>
     <string name="linux_gpu_turn_off">desativar</string>
     <string name="linux_gpu_turn_on">ativar</string>
-    <string name="linux_cpu_pinning_title">chamadas de sistema rápidas</string>
-    <string name="linux_cpu_pinning_on">ativadas · mantém o Linux em um núcleo de CPU rápido · para programas iniciados a partir de agora</string>
-    <string name="linux_cpu_pinning_off">desativadas · para programas iniciados a partir de agora</string>
     <string name="linux_session_title">sessão</string>
     <string name="linux_session_running">em execução · apps Linux, terminais e agentes funcionam</string>
     <string name="linux_session_starting">iniciando…</string>
@@ -173,9 +170,7 @@
     <string name="licenses_header">Omalauncher %1$s · © 2026 Simon Schubert\n\nInclui o software de código aberto abaixo.</string>
     <string name="licenses_website">site</string>
     <string name="licenses_source">código-fonte</string>
-    <string name="licenses_use_proot">executa o sistema Linux opcional</string>
-    <string name="licenses_use_talloc">alocador de memória usado pelo PRoot</string>
-    <string name="licenses_use_shmem">memória compartilhada para o PRoot</string>
+    <string name="licenses_use_tawcroot">executa o sistema Linux opcional</string>
     <string name="licenses_use_mesa">OpenGL em GPUs Adreno no sistema Linux opcional</string>
     <string name="licenses_use_wayland">arquivos de protocolo incluídos com o Mesa</string>
     <string name="licenses_use_omarchy">cores dos temas incluídas para a primeira execução</string>

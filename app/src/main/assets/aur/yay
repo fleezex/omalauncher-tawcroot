@@ -1,5 +1,5 @@
 #!/bin/sh
-# yay for proot's fake root, first on PATH as /usr/local/bin/yay. As root, yay
+# yay for tawcroot's fake root, first on PATH as /usr/local/bin/yay. As root, yay
 # runs git and makepkg through systemd-run, which a guest without systemd
 # doesn't have (and makepkg refuses root anyway). So a root call runs yay as
 # the unprivileged `builder` instead, which sudo lets run pacman. Apps that

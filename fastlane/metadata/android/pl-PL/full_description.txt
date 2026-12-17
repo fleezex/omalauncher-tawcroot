@@ -11,7 +11,7 @@ EKRAN GŁÓWNY, WIDŻETY I EKRANY
 • Szuflada aplikacji z wyszukiwarką wszystkich aplikacji na Androida
 
 ARCH LINUX (OPCJONALNIE)
-Launcher działa bez niego. Jeśli chcesz, Omalauncher pobierze Arch Linux ARM i uruchomi go przez proot, bez roota.
+Launcher działa bez niego. Jeśli chcesz, Omalauncher pobierze Arch Linux ARM i uruchomi go przez tawcroot, bez roota.
 • Aplikacje linuksowe otwierają się we własnych oknach, każde z własną kartą w Ostatnich
 • Omalauncher jest kompozytorem Wayland, więc działają aplikacje graficzne, takie jak foot
 • Wyszukuj i instaluj pakiety z Arch Linux ARM i AUR

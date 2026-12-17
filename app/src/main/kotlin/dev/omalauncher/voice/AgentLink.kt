@@ -1,6 +1,6 @@
 package dev.omalauncher.voice
 
-import dev.omalauncher.linux.Proot
+import dev.omalauncher.linux.Guest
 import dev.omalauncher.linux.shellQuote
 import dev.omalauncher.widgets.WidgetEngine
 import org.json.JSONArray
@@ -108,7 +108,7 @@ val VOICE_LINKS: Map<String, (write: (String) -> Unit) -> AgentLink> =
         "grok" to { w -> AcpLink(w, "grok agent stdio") },
         // OpenCode snapshots its folder with git before every turn, and all of home took minutes before its first
         // word; the widgets are what voice is mostly for.
-        "opencode" to { w -> AcpLink(w, "opencode acp", "${Proot.GUEST_HOME}/${WidgetEngine.GUEST_DIR}") },
+        "opencode" to { w -> AcpLink(w, "opencode acp", "${Guest.GUEST_HOME}/${WidgetEngine.GUEST_DIR}") },
         "copilot" to { w -> AcpLink(w, "copilot --acp") },
         "kimi" to { w -> AcpLink(w, "kimi acp") },
         "cursor-agent" to { w -> AcpLink(w, "cursor-agent acp") },
@@ -118,7 +118,7 @@ val VOICE_LINKS: Map<String, (write: (String) -> Unit) -> AgentLink> =
         // Kiro can't load a session, so a conversation picked up later starts a new one.
         "kiro-cli" to { w -> AcpLink(w, "kiro-cli acp") },
         // Kilo is OpenCode underneath, with its snapshots: the widgets, as for OpenCode.
-        "kilo" to { w -> AcpLink(w, "kilo acp", "${Proot.GUEST_HOME}/${WidgetEngine.GUEST_DIR}") },
+        "kilo" to { w -> AcpLink(w, "kilo acp", "${Guest.GUEST_HOME}/${WidgetEngine.GUEST_DIR}") },
         "devin" to { w -> AcpLink(w, "devin acp") },
         "commandcode" to { w -> AcpLink(w, "commandcode acp") },
         "agy" to { w -> AcpLink(w, "agy acp") },
@@ -325,7 +325,7 @@ abstract class RpcLink(
 class AcpLink(
     write: (String) -> Unit,
     private val serve: String,
-    private val cwd: String = Proot.GUEST_HOME,
+    private val cwd: String = Guest.GUEST_HOME,
 ) : RpcLink(write, jsonrpc = true) {
     private var session: String? = null
     private var loading = false
@@ -492,7 +492,7 @@ class AcpLink(
  */
 class CodexLink(
     write: (String) -> Unit,
-    private val cwd: String = Proot.GUEST_HOME,
+    private val cwd: String = Guest.GUEST_HOME,
 ) : RpcLink(write, jsonrpc = false) {
     override val instructed = true
 
@@ -776,7 +776,7 @@ class PiLink(
             }
             "tool_execution_start" -> {
                 val args = ev.optJSONObject("args") ?: JSONObject()
-                val path = args.optString("path").let { if (it.isEmpty() || it.startsWith('/')) it else "${Proot.GUEST_HOME}/$it" }
+                val path = args.optString("path").let { if (it.isEmpty() || it.startsWith('/')) it else "${Guest.GUEST_HOME}/$it" }
                 val images = if (ev.optString("toolName") == "read" && isImage(path)) listOf(path) else emptyList()
                 listOf(LinkEvent.Working, LinkEvent.Step(act(ev.optString("toolName"), args), images))
             }

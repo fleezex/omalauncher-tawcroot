@@ -11,7 +11,7 @@ Tokyo Night, Catppuccin, Gruvbox, Nord, Rose Pine, Kanagawa, Everforest 등 22�
 • 모든 Android 앱을 검색할 수 있는 앱 서랍
 
 ARCH LINUX (선택 사항)
-런처는 Linux 없이도 작동합니다. 원하면 Omalauncher가 Arch Linux ARM을 다운로드하여 루팅 없이 proot로 실행합니다.
+런처는 Linux 없이도 작동합니다. 원하면 Omalauncher가 Arch Linux ARM을 다운로드하여 루팅 없이 tawcroot로 실행합니다.
 • Linux 앱은 각자의 창으로 열리고, 최근 앱 화면에 각자의 카드가 생깁니다
 • Omalauncher가 Wayland 컴포지터이므로 foot 같은 그래픽 앱이 작동합니다
 • Arch Linux ARM과 AUR에서 패키지를 검색하고 설치할 수 있습니다

@@ -11,7 +11,7 @@ ANA EKRAN, WIDGET’LAR VE TAM EKRAN WIDGET’LAR
 • Tüm Android uygulamaların için aramalı bir uygulama çekmecesi
 
 ARCH LINUX (İSTEĞE BAĞLI)
-Başlatıcı onsuz da çalışır. İstersen Omalauncher, Arch Linux ARM’ı indirir ve root gerektirmeden proot ile çalıştırır.
+Başlatıcı onsuz da çalışır. İstersen Omalauncher, Arch Linux ARM’ı indirir ve root gerektirmeden tawcroot ile çalıştırır.
 • Linux uygulamaları kendi pencerelerinde açılır, her biri Son uygulamalar’da kendi kartıyla
 • Wayland bileşikleştiricisi Omalauncher’ın kendisi, bu yüzden foot gibi grafik uygulamalar çalışır
 • Arch Linux ARM ve AUR’dan paket ara ve yükle

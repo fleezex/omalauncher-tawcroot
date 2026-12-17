@@ -22,7 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
-import dev.omalauncher.linux.Proot
+import dev.omalauncher.linux.Guest
 import dev.omalauncher.system.AppLanguage
 import dev.omalauncher.system.postLinuxNotification
 import dev.omalauncher.ui.LauncherStyle
@@ -75,8 +75,8 @@ class ShareInActivity : ComponentActivity() {
                 try {
                     withContext(Dispatchers.IO) {
                         val dir =
-                            runtime.proot.guestFile(Proot.GUEST_DOWNLOADS)?.takeIf { it.isDirectory || it.mkdirs() }
-                                ?: throw IOException("no ${Proot.GUEST_DOWNLOADS}")
+                            runtime.guest.guestFile(Guest.GUEST_DOWNLOADS)?.takeIf { it.isDirectory || it.mkdirs() }
+                                ?: throw IOException("no ${Guest.GUEST_DOWNLOADS}")
                         if (text != null) {
                             listOf(runtime.phoneFolders.writeShared(text, dir))
                         } else {

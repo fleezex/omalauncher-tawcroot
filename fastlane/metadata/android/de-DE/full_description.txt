@@ -11,7 +11,7 @@ STARTBILDSCHIRM, WIDGETS UND FACES
 • Eine App-Übersicht mit Suche für alle deine Android-Apps
 
 ARCH LINUX (OPTIONAL)
-Der Launcher läuft auch ohne. Wenn du willst, lädt Omalauncher Arch Linux ARM herunter und startet es mit proot, ganz ohne Root.
+Der Launcher läuft auch ohne. Wenn du willst, lädt Omalauncher Arch Linux ARM herunter und startet es mit tawcroot, ganz ohne Root.
 • Linux-Apps öffnen sich in eigenen Fenstern, jedes mit eigener Karte in den letzten Apps
 • Omalauncher ist der Wayland-Compositor, also laufen grafische Apps wie foot
 • Pakete aus Arch Linux ARM und dem AUR suchen und installieren

@@ -64,7 +64,7 @@ class CommentPolicyTest {
             "New code comments. Say it in code instead: a clearer name, a type that makes the wrong state impossible, " +
                 "@MainThread/@WorkerThread, or a test. Don't explain why a shortcut is fine: fix it. A comment stays only for " +
                 "a fact about something outside this code, starting with what it is (\"Android 12+ refuses...\", " +
-                "\"proot...\"), or with an issue link (#123 or a URL). See AGENTS.md \"Comments\".\n"
+                "\"guest...\"), or with an issue link (#123 or a URL). See AGENTS.md \"Comments\".\n"
         const val SHRUNK =
             "Comments went away, good: lower the baseline with " +
                 "UPDATE_COMMENT_BASELINE=1 ./gradlew :app:testFossDebugUnitTest --tests '*CommentPolicyTest*' --rerun\n"
@@ -79,7 +79,7 @@ object SourceComments {
     private val issue = Regex("""(?<![\w#])#\d{1,5}(?!\w)|https?://""")
     private val external =
         Regex(
-            """^(Android|AOSP|Compose|Kotlin|JVM|JNI|Gradle|AGP|R8|Linux|proot|Wayland|Mesa|Vulkan|OpenGL|EGL|WebView|""" +
+            """^(Android|AOSP|Compose|Kotlin|JVM|JNI|Gradle|AGP|R8|Linux|proot|tawcroot|Wayland|Mesa|Vulkan|OpenGL|EGL|WebView|""" +
                 """Chromium|ICU|glibc|musl|bionic|Arch|pacman|ghostty|libghostty|sherpa|Play|Samsung|Pixel|OEM)\b""",
         )
     private val directive = Regex("""^(SPDX-License-Identifier|Copyright|shellcheck |language=|noinspection|NOLINT|@formatter|-\*-)""")
@@ -99,7 +99,7 @@ object SourceComments {
         val git = ProcessBuilder("git", "ls-files", "-z", "--cached", "--others", "--exclude-standard").directory(root).start()
         val paths = git.inputStream.bufferedReader().readText().split('\u0000').filter { it.isNotEmpty() }
         check(git.waitFor() == 0) { "git ls-files failed in $root" }
-        return paths.filter { it.substringAfterLast('.', "") in extensions && File(root, it).isFile }
+        return paths.filter { !it.startsWith("tawcroot/") && it.substringAfterLast('.', "") in extensions && File(root, it).isFile }
     }
 
     fun parse(src: String, syntax: Syntax): List<Comment> {

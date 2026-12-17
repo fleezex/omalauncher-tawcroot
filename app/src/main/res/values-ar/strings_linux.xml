@@ -169,9 +169,6 @@
     <string name="linux_retry">إعادة المحاولة</string>
     <string name="linux_gpu_turn_off">إيقاف</string>
     <string name="linux_gpu_turn_on">تفعيل</string>
-    <string name="linux_cpu_pinning_title">استدعاءات نظام سريعة</string>
-    <string name="linux_cpu_pinning_on">مفعّل · يبقي Linux على نواة CPU واحدة سريعة · للبرامج التي تبدأ من الآن</string>
-    <string name="linux_cpu_pinning_off">غير مفعّل · للبرامج التي تبدأ من الآن</string>
     <string name="linux_session_title">الجلسة</string>
     <string name="linux_session_running">تعمل · تطبيقات Linux والطرفيات والوكلاء متاحة</string>
     <string name="linux_session_starting">جارٍ التشغيل…</string>
@@ -232,9 +229,7 @@
     <string name="licenses_website">الموقع</string>
     <string name="licenses_source">الشيفرة المصدرية</string>
     <!-- What each open source component does in the app, after its license. -->
-    <string name="licenses_use_proot">يشغّل نظام Linux الاختياري</string>
-    <string name="licenses_use_talloc">مخصِّص الذاكرة الذي يستخدمه PRoot</string>
-    <string name="licenses_use_shmem">ذاكرة مشتركة لأجل PRoot</string>
+    <string name="licenses_use_tawcroot">يشغّل نظام Linux الاختياري</string>
     <string name="licenses_use_mesa">دعم OpenGL على معالجات Adreno الرسومية في نظام Linux الاختياري</string>
     <string name="licenses_use_wayland">ملفات بروتوكولات مرفقة مع Mesa</string>
     <string name="licenses_use_omarchy">ألوان السمات المرفقة للتشغيل الأول</string>

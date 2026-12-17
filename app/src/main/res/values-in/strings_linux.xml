@@ -121,9 +121,6 @@
     <string name="linux_retry">coba lagi</string>
     <string name="linux_gpu_turn_off">nonaktifkan</string>
     <string name="linux_gpu_turn_on">aktifkan</string>
-    <string name="linux_cpu_pinning_title">panggilan sistem cepat</string>
-    <string name="linux_cpu_pinning_on">aktif · menjaga Linux di satu inti CPU cepat · untuk program yang dijalankan mulai sekarang</string>
-    <string name="linux_cpu_pinning_off">nonaktif · untuk program yang dijalankan mulai sekarang</string>
     <string name="linux_session_title">sesi</string>
     <string name="linux_session_running">berjalan · aplikasi Linux, terminal, dan agen berfungsi</string>
     <string name="linux_session_starting">memulai…</string>
@@ -167,9 +164,7 @@
     <string name="licenses_header">Omalauncher %1$s · © 2026 Simon Schubert\n\nAplikasi ini menyertakan perangkat lunak open source di bawah ini.</string>
     <string name="licenses_website">situs web</string>
     <string name="licenses_source">kode sumber</string>
-    <string name="licenses_use_proot">menjalankan sistem Linux opsional</string>
-    <string name="licenses_use_talloc">alokator memori yang dipakai PRoot</string>
-    <string name="licenses_use_shmem">memori bersama untuk PRoot</string>
+    <string name="licenses_use_tawcroot">menjalankan sistem Linux opsional</string>
     <string name="licenses_use_mesa">OpenGL di GPU Adreno pada sistem Linux opsional</string>
     <string name="licenses_use_wayland">file protokol yang disertakan bersama Mesa</string>
     <string name="licenses_use_omarchy">warna tema yang disertakan untuk saat pertama kali dijalankan</string>

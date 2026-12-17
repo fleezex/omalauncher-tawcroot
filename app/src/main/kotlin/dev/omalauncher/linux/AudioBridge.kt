@@ -20,10 +20,10 @@ private const val MAX_BACKOFF_MS = 60_000L
  * Blocking AudioTrack writes pace the pipe, and so PulseAudio's clock.
  */
 class AudioBridge(
-    private val proot: Proot,
+    private val guest: Guest,
 ) {
-    private val fifo = File(proot.runtimeDir, "audio.fifo")
-    private val runtimeDir = Proot.GUEST_RUNTIME_DIR
+    private val fifo = File(guest.runtimeDir, "audio.fifo")
+    private val runtimeDir = Guest.GUEST_RUNTIME_DIR
 
     private val config =
         """
@@ -72,8 +72,8 @@ class AudioBridge(
         }
         if (started) return
         started = true
-        proot.hostFile("/tmp/pulse.pa").writeText(config)
-        File(proot.runtimeDir, "pulse").mkdirs()
+        guest.hostFile("/tmp/pulse.pa").writeText(config)
+        File(guest.runtimeDir, "pulse").mkdirs()
         thread(name = "pulseaudio", isDaemon = true) { superviseDaemon() }
         thread(name = "audio-bridge", isDaemon = true) { pump() }
         thread(name = "audio-idle", isDaemon = true) { pauseWhenIdle() }
@@ -81,7 +81,7 @@ class AudioBridge(
 
     fun stop() = synchronized(runLock) { running = false }
 
-    /** Keeps PulseAudio running; it runs as the (fake) root under proot, which it warns about harmlessly. */
+    /** Keeps PulseAudio running; it runs as the (fake) root under tawcroot, which it warns about harmlessly. */
     private fun superviseDaemon() {
         var backoff = 1000L
         while (true) {
@@ -89,7 +89,7 @@ class AudioBridge(
             val started = SystemClock.elapsedRealtime()
             val code =
                 runCatching {
-                    proot.run("exec pulseaudio -n -F /tmp/pulse.pa --daemonize=no --use-pid-file=no --exit-idle-time=-1 --disable-shm=yes") {
+                    guest.run("exec pulseaudio -n -F /tmp/pulse.pa --daemonize=no --use-pid-file=no --exit-idle-time=-1 --disable-shm=yes") {
                         Log.i(TAG, "[pulseaudio] $it")
                     }
                 }.getOrElse { -1 }

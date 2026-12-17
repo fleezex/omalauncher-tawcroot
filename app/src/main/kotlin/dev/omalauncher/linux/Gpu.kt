@@ -20,7 +20,7 @@ import java.io.FileNotFoundException
  */
 class Gpu(
     private val context: Context,
-    private val proot: Proot,
+    private val guest: Guest,
     private val pacman: Pacman,
 ) {
     private val prefs = LauncherData.prefs(context)
@@ -53,14 +53,14 @@ class Gpu(
     suspend fun recheck() {
         val driver = spec ?: return
         if (!wanted || active || state is JobState.Working) return
-        if (!proot.hostFile(driver.driverPath).isFile) return turnOff()
-        val mesaCurrent = runCatching { proot.hostFile(GpuDrivers.MESA_ZINK_STAMP).readText().trim() }
+        if (!guest.hostFile(driver.driverPath).isFile) return turnOff()
+        val mesaCurrent = runCatching { guest.hostFile(GpuDrivers.MESA_ZINK_STAMP).readText().trim() }
             .getOrNull() == GpuDrivers.MESA_ZINK_TAR_SHA256
         if (mesaCurrent && prefs.getString(CHECKED_BUILD, null) == build) {
-            if (!proot.hostFile(driver.icdPath).isFile) {
+            if (!guest.hostFile(driver.icdPath).isFile) {
                 retireLegacyManifest(driver)
                 if (!run(R.string.linux_job_installing, GpuDrivers.manifestScript(driver))) {
-                    proot.graphicsEnv = SOFTWARE_ENV
+                    guest.graphicsEnv = SOFTWARE_ENV
                     conceal(driver)
                     return
                 }
@@ -78,7 +78,7 @@ class Gpu(
         if (ok) {
             activate(driver)
         } else {
-            proot.graphicsEnv = SOFTWARE_ENV
+            guest.graphicsEnv = SOFTWARE_ENV
             conceal(driver)
         }
     }
@@ -97,7 +97,7 @@ class Gpu(
             prefs.edit { putBoolean(WANTED, false) }
             wanted = false
             active = false
-            proot.graphicsEnv = SOFTWARE_ENV
+            guest.graphicsEnv = SOFTWARE_ENV
             conceal(driver)
         }
     }
@@ -108,24 +108,24 @@ class Gpu(
         wanted = false
         active = false
         state = JobState.Idle
-        proot.graphicsEnv = SOFTWARE_ENV
+        guest.graphicsEnv = SOFTWARE_ENV
         spec?.let(::conceal)
     }
 
     private fun activate(driver: GpuDriver) {
         active = true
-        proot.graphicsEnv = driver.env
+        guest.graphicsEnv = driver.env
     }
 
     private fun conceal(driver: GpuDriver) {
-        proot.hostFile(driver.icdPath).delete()
+        guest.hostFile(driver.icdPath).delete()
         retireLegacyManifest(driver)
     }
 
-    private fun retireLegacyManifest(driver: GpuDriver) = GpuDrivers.retireLegacyManifest(driver, proot.hostFile(GpuDrivers.LEGACY_MALI_ICD))
+    private fun retireLegacyManifest(driver: GpuDriver) = GpuDrivers.retireLegacyManifest(driver, guest.hostFile(GpuDrivers.LEGACY_MALI_ICD))
 
     private fun stageMesaBundle() {
-        val dest = proot.hostFile(GpuDrivers.MESA_ZINK_BUNDLE)
+        val dest = guest.hostFile(GpuDrivers.MESA_ZINK_BUNDLE)
         val input = try {
             context.assets.open("mesa-zink/mesa-zink.tar.xz")
         } catch (_: FileNotFoundException) {
@@ -140,7 +140,7 @@ class Gpu(
         script: String,
         lock: Mutex? = null,
     ): Boolean {
-        val (ok, tail) = proot.trackedJob(action, script, lock) { state = it }
+        val (ok, tail) = guest.trackedJob(action, script, lock) { state = it }
         val name = tail.toList().firstNotNullOfOrNull { DEVICE_NAME.find(it)?.groupValues?.get(1) }
         Log.i(TAG, "${context.getString(action)}: ${if (ok) "ok, $name" else "failed"}")
         if (ok) {

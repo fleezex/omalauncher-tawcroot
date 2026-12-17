@@ -40,7 +40,7 @@ import dev.omalauncher.linux.Agent
 import dev.omalauncher.linux.LinuxState
 import dev.omalauncher.linux.agentInvocation
 import dev.omalauncher.linux.GuestShell
-import dev.omalauncher.linux.Proot
+import dev.omalauncher.linux.Guest
 import dev.omalauncher.linux.ShellPool
 import dev.omalauncher.linux.ShellResult
 import dev.omalauncher.widgets.runtime.SecretBox
@@ -165,14 +165,14 @@ private const val NOTIFY_CHANNEL = "widgets"
 
 class WidgetServices(
     private val context: Context,
-    private val proot: Proot,
+    private val guest: Guest,
     private val runtime: Runtime,
     private val scope: CoroutineScope,
 ) : Services {
-    val shells = ShellPool(proot, 3)
+    val shells = ShellPool(guest, 3)
 
-    private val actionShell = GuestShell(proot)
-    private val streams = Streams(proot, scope)
+    private val actionShell = GuestShell(guest)
+    private val streams = Streams(guest, scope)
 
     val media = Media(context)
     private val notifications = Notifications(context, media, ::profileKind)
@@ -353,8 +353,8 @@ class WidgetServices(
     override fun fileUpdates(path: String) = watchFile { guestFile(path) }
 
     override fun guestFile(path: String): File? {
-        val p = if (path.startsWith("~/")) Proot.GUEST_HOME + "/" + path.removePrefix("~/") else path
-        return proot.guestFile(p)
+        val p = if (path.startsWith("~/")) Guest.GUEST_HOME + "/" + path.removePrefix("~/") else path
+        return guest.guestFile(p)
     }
 
     /** The guest can't identify the phone: it has no DMI tables, and /system isn't mounted. */

@@ -73,7 +73,7 @@ fun FilesScreen(
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
-    val fs = remember(runtime) { FilesFs(runtime.proot.guestFs, runtime.phoneFolders) }
+    val fs = remember(runtime) { FilesFs(runtime.guest.guestFs, runtime.phoneFolders) }
     val addFolder = rememberAddPhoneFolder(runtime.phoneFolders)
     val scope = rememberCoroutineScope()
 

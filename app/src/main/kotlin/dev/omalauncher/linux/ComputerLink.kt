@@ -56,7 +56,7 @@ import kotlin.concurrent.thread
 private const val TAG = "link"
 
 /**
- * sshd runs in the guest as the omalink user: as the fake root, its privilege separation crashes proot.
+ * sshd runs in the guest as the omalink user: as the fake root, its privilege separation crashes tawcroot.
  *
  * Linking: the computer shows a QR code, an [Invite] (its ssh key, its name and a secret). Scanned, the launcher asks
  * the user, then lets that key in, but only for omalauncher-link (assets/omalauncher-link.sh), which hands each
@@ -66,7 +66,7 @@ private const val TAG = "link"
  */
 class ComputerLink(
     private val context: Context,
-    private val proot: Proot,
+    private val guest: Guest,
     private val engine: WidgetEngine,
     private val themes: ThemeStore,
     private val scope: CoroutineScope,
@@ -85,7 +85,7 @@ class ComputerLink(
 
     private val dir = File(context.filesDir, "link")
     private val file = File(dir, "computers.json")
-    private val guestDir = File(proot.rootfs, GUEST_DIR.removePrefix("/"))
+    private val guestDir = File(guest.rootfs, GUEST_DIR.removePrefix("/"))
     private val widgetsDir get() = engine.dir
 
     private val prefs = context.getSharedPreferences("link", Context.MODE_PRIVATE)
@@ -151,7 +151,7 @@ class ComputerLink(
         prefs.getString(PHONE_ID, null) ?: randomHex(8).also { prefs.edit { putString(PHONE_ID, it) } }
     }
 
-    fun managed(): List<Managed> = listOf(Managed.asset(context, SCRIPT, File(proot.rootfs, "usr/local/bin/$COMMAND"), Policy.Owned, executable = true))
+    fun managed(): List<Managed> = listOf(Managed.asset(context, SCRIPT, File(guest.rootfs, "usr/local/bin/$COMMAND"), Policy.Owned, executable = true))
 
     @MainThread
     fun link(invite: Invite) {
@@ -224,7 +224,7 @@ class ComputerLink(
                     emit("")
                     snapshotFlow { computers.isNotEmpty() || following() }.first { it }
                 }
-                val followed = withContext(Dispatchers.IO) { File(proot.rootfs, "root/.local/state/omalauncher/sync").listFiles { f -> f.name.startsWith("synced-") }.orEmpty().flatMap { runCatching { it.readLines() }.getOrDefault(emptyList()) } }
+                val followed = withContext(Dispatchers.IO) { File(guest.rootfs, "root/.local/state/omalauncher/sync").listFiles { f -> f.name.startsWith("synced-") }.orEmpty().flatMap { runCatching { it.readLines() }.getOrDefault(emptyList()) } }
                 val names = (computers.flatMap { it.widgets } + followed.filter(::validName)).toSortedSet()
                 val digest =
                     if (names.isEmpty()) {
@@ -439,7 +439,7 @@ class ComputerLink(
         name: String,
         path: String,
     ): PhoneBridge.Answer {
-        val sent = proot.guestFile(path)?.takeIf { it.isFile && path.startsWith("/tmp/") } ?: return PhoneBridge.Answer.Usage("put: no file $path")
+        val sent = guest.guestFile(path)?.takeIf { it.isFile && path.startsWith("/tmp/") } ?: return PhoneBridge.Answer.Usage("put: no file $path")
         try {
             if (!validName(name)) return badName(name)
             if (sent.length() > MAX_BYTES) return PhoneBridge.Answer.Usage("put: a widget is at most ${MAX_BYTES / 1024} KB")
@@ -508,7 +508,7 @@ class ComputerLink(
         name: String,
         path: String,
     ): PhoneBridge.Answer {
-        val sent = proot.guestFile(path)?.takeIf { it.isFile && path.startsWith("/tmp/") } ?: return PhoneBridge.Answer.Usage("bgput: no file $path")
+        val sent = guest.guestFile(path)?.takeIf { it.isFile && path.startsWith("/tmp/") } ?: return PhoneBridge.Answer.Usage("bgput: no file $path")
         try {
             if (!computer.syncBackground) return backgroundSyncOff()
             if (!validImage(name)) return PhoneBridge.Answer.Usage("bgput: '$name' isn't an image's file name")
@@ -534,7 +534,7 @@ class ComputerLink(
         if (!validImage(name)) return PhoneBridge.Answer.Usage("bgget: '$name' isn't an image's file name")
         val file = themes.current?.backgrounds()?.firstOrNull { it.name == name } ?: return PhoneBridge.Answer.Error("no background $name")
         if (file.length() > MAX_IMAGE_BYTES) return PhoneBridge.Answer.Error("$name is over ${MAX_IMAGE_BYTES shr 20} MB")
-        val out = File(proot.tmpDir, "omalauncher-bg-${randomHex(6)}")
+        val out = File(guest.tmpDir, "omalauncher-bg-${randomHex(6)}")
         file.copyTo(out)
         note(who, "read the background $name")
         return PhoneBridge.Answer.Ok(Obj(mapOf("path" to Str("/tmp/" + out.name))))
@@ -603,7 +603,7 @@ class ComputerLink(
         name: String,
         path: String,
     ): PhoneBridge.Answer {
-        val sent = proot.guestFile(path)?.takeIf { it.isFile && path.startsWith("/tmp/") } ?: return PhoneBridge.Answer.Usage("state put: no file $path")
+        val sent = guest.guestFile(path)?.takeIf { it.isFile && path.startsWith("/tmp/") } ?: return PhoneBridge.Answer.Usage("state put: no file $path")
         val text =
             try {
                 if (name !in computer.widgets) return notSynced(name)
@@ -659,7 +659,7 @@ class ComputerLink(
         if (wanted && supervisor == null) {
             supervisor = thread(name = "link-sshd", isDaemon = true) { supervise() }
         } else if (!wanted) {
-            // The whole tree: a proot killed alone leaves sshd running untraced, still letting computers in.
+            // The whole session: killing only the top process would leave sshd running, still letting computers in.
             process?.let { p -> thread(name = "link-stop", isDaemon = true) { killTree(p) } }
         }
     }
@@ -676,7 +676,7 @@ class ComputerLink(
                 runCatching {
                     guestDir.mkdirs()
                     writeAtomically(File(guestDir, "sshd_config"), SSHD_CONFIG.toByteArray())
-                    val p = proot.process(START).start()
+                    val p = guest.start(START)
                     process = p
                     p.inputStream.bufferedReader().forEachLine { line ->
                         Log.i(TAG, "[sshd] $line")
@@ -910,7 +910,7 @@ class ComputerLink(
         val LOCAL_SOURCES =
             listOf("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10", "169.254.0.0/16", "127.0.0.0/8", "fc00::/7", "fe80::/10", "::1/128")
 
-        /** StrictModes is off: under proot a user other than root sees every file as its own, so its checks say nothing. */
+        /** StrictModes is off: under tawcroot a user other than root sees every file as its own, so its checks say nothing. */
         val SSHD_CONFIG =
             """
             # Written by Omalauncher for linked computers (ComputerLink.kt); rewritten each time it starts.

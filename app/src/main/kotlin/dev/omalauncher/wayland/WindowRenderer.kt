@@ -246,7 +246,7 @@ class WindowRenderer(
     val hasPopups get() = scene.any { it.inPopup }
 
     private companion object {
-        /** Linux apps draw in software under proot: following a 120 Hz screen took twice the CPU and battery. */
+        /** Linux apps draw in software under tawcroot: following a 120 Hz screen took twice the CPU and battery. */
         const val MIN_INTERVAL = 1_000_000_000L / 60 * 3 / 4
     }
 }

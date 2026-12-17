@@ -161,9 +161,6 @@
     <string name="linux_retry">تلاش دوباره</string>
     <string name="linux_gpu_turn_off">خاموش کردن</string>
     <string name="linux_gpu_turn_on">روشن کردن</string>
-    <string name="linux_cpu_pinning_title">فراخوانی‌های سیستمی سریع</string>
-    <string name="linux_cpu_pinning_on">روشن · Linux را روی یک هسته سریع CPU نگه می‌دارد · برای برنامه‌هایی که از این پس اجرا می‌شوند</string>
-    <string name="linux_cpu_pinning_off">خاموش · برای برنامه‌هایی که از این پس اجرا می‌شوند</string>
     <string name="linux_session_title">نشست</string>
     <string name="linux_session_running">در حال اجرا · برنامه‌های Linux، ترمینال‌ها و عامل‌ها کار می‌کنند</string>
     <string name="linux_session_starting">در حال شروع…</string>
@@ -220,9 +217,7 @@
     <string name="licenses_website">وب‌سایت</string>
     <string name="licenses_source">کد منبع</string>
     <!-- What each open source component does in the app, after its license. -->
-    <string name="licenses_use_proot">سیستم اختیاری Linux را اجرا می‌کند</string>
-    <string name="licenses_use_talloc">تخصیص‌دهنده حافظه برای PRoot</string>
-    <string name="licenses_use_shmem">حافظه مشترک برای PRoot</string>
+    <string name="licenses_use_tawcroot">سیستم اختیاری Linux را اجرا می‌کند</string>
     <string name="licenses_use_mesa">\u200fOpenGL روی پردازنده‌های گرافیکی Adreno در سیستم اختیاری Linux</string>
     <string name="licenses_use_wayland">فایل‌های پروتکل همراه Mesa</string>
     <string name="licenses_use_omarchy">رنگ‌های پوسته برای اولین اجرا</string>

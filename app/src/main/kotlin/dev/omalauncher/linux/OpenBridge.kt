@@ -20,14 +20,14 @@ private const val TAG = "open"
  */
 class OpenBridge(
     private val context: Context,
-    private val proot: Proot,
+    private val guest: Guest,
     private val onOpenFiles: (String) -> Unit,
     private val onOpenVoice: () -> Unit,
     private val onOpenTerminal: () -> Unit,
     private val onEdit: (String, String) -> Unit,
 ) {
-    private val fifo = File(proot.runtimeDir, "open.fifo")
-    private val guestFifo = "${Proot.GUEST_RUNTIME_DIR}/${fifo.name}"
+    private val fifo = File(guest.runtimeDir, "open.fifo")
+    private val guestFifo = "${Guest.GUEST_RUNTIME_DIR}/${fifo.name}"
 
     private var started = false
 
@@ -57,7 +57,7 @@ class OpenBridge(
         // Written by the omarchy-edit shim: its reply FIFO (no spaces, made by mktemp) and the file.
         if (url.startsWith(EDIT_PREFIX)) {
             val (reply, path) = url.removePrefix(EDIT_PREFIX).split(' ', limit = 2).takeIf { it.size == 2 } ?: return
-            return onEdit(path, proot.guestFile(reply)?.path ?: return)
+            return onEdit(path, guest.guestFile(reply)?.path ?: return)
         }
         if (!url.startsWith("http://") && !url.startsWith("https://")) {
             Log.i(TAG, "ignoring non-URL ${LogText.url(url)}")
@@ -68,7 +68,7 @@ class OpenBridge(
 
     /** The shims; /usr/local/bin precedes /usr/bin, so xdg-open wins over xdg-utils if that's installed. */
     fun managed(): List<Managed> {
-        val bin = File(proot.rootfs, "usr/local/bin")
+        val bin = File(guest.rootfs, "usr/local/bin")
         return listOf(
             Managed.text(File(bin, "xdg-open"), Policy.Owned, executable = true) {
                 """
@@ -118,7 +118,7 @@ class OpenBridge(
                 [ ${'$'}# -eq 1 ] && [ ! -d "${'$'}1" ] || exec micro "${'$'}@"
                 case ${'$'}1 in -* | +*) exec micro "${'$'}@" ;; esac
                 file=${'$'}(realpath -m -- "${'$'}1") || exec micro "${'$'}@"
-                reply=${'$'}(mktemp -u ${Proot.GUEST_RUNTIME_DIR}/edit.XXXXXX)
+                reply=${'$'}(mktemp -u ${Guest.GUEST_RUNTIME_DIR}/edit.XXXXXX)
                 mkfifo -m 600 "${'$'}reply" || exec micro "${'$'}@"
                 trap 'rm -f "${'$'}reply"; exit 130' INT TERM HUP
                 if timeout 2 sh -c 'printf "%s\n" "${'$'}1" > $guestFifo' sh "$EDIT_PREFIX${'$'}reply ${'$'}file"; then

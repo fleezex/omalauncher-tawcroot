@@ -9,8 +9,8 @@ import kotlin.concurrent.thread
 
 /**
  * Android's SELinux policy hides several /proc files from apps (stat, uptime,
- * loadavg, ...), which tools like btop require. For each unreadable one we
- * bind a stand-in over it, like proot-distro, and keep it current: /proc/stat
+ * loadavg, ...), which tools like btop require. tawcroot serves these stand-ins
+ * over them and we keep them current: /proc/stat
  * reports the CPU time of our own process tree (launcher + everything in the
  * guest), the only CPU usage an app is allowed to see.
  *
@@ -19,15 +19,11 @@ import kotlin.concurrent.thread
  * and a file replaced by a new one would show it the first numbers forever.
  */
 class ProcShim(
-    private val dir: File,
+    val dir: File,
 ) {
     private val cpus = Runtime.getRuntime().availableProcessors()
     private val startMs = SystemClock.elapsedRealtime()
     private val kernel = System.getProperty("os.version") ?: "unknown"
-
-    private val hidden: Set<String> by lazy {
-        listOf("stat", "uptime", "loadavg", "version", "vmstat").filterNot { readable("/proc/$it") }.toSet()
-    }
 
     val binds: Map<String, File> by lazy {
         dir.mkdirs()
@@ -35,7 +31,7 @@ class ProcShim(
         write("version") { "Linux version $kernel (android) #1 SMP PREEMPT\n" }
         write("vmstat") { "pgpgin 0\npgpgout 0\npswpin 0\npswpout 0\n" }
         update()
-        hidden.associate { "/proc/$it" to File(dir, it) }
+        NAMES.associate { "/proc/$it" to File(dir, it) }
     }
 
     private var started = false
@@ -58,7 +54,8 @@ class ProcShim(
     private var reads: FileObserver? = null
 
     fun start() {
-        if (started || binds.isEmpty()) return
+        if (started) return
+        binds
         started = true
         reads =
             // ACCESS too: a reader that keeps the file open, like top, opens it only once.
@@ -90,6 +87,8 @@ class ProcShim(
         }
 
     companion object {
+        private val NAMES = listOf("stat", "uptime", "loadavg", "version", "vmstat")
+
         /** How long after a read the guest counts as still reading: btop and top read every 1 to 3 s. */
         const val READING_MS = 10_000L
 
@@ -134,8 +133,6 @@ class ProcShim(
         }
     }
 
-    private fun readable(path: String) = runCatching { File(path).inputStream().use { it.read() } }.isSuccess
-
     private fun update() {
         val uptimeS = SystemClock.elapsedRealtime() / 1000.0
         write("uptime") { "%.2f %.2f\n".format(Locale.ROOT, uptimeS, uptimeS * cpus) }
@@ -168,7 +165,6 @@ class ProcShim(
         name: String,
         content: () -> String,
     ) {
-        if (name !in hidden) return
         val file = files.getOrPut(name) { RandomAccessFile(File(dir, name), "rw") }
         val bytes = padded(content(), file.length().toInt()).toByteArray()
         file.seek(0)

@@ -1,6 +1,6 @@
 package dev.omalauncher.terminal
 
-import dev.omalauncher.linux.Proot
+import dev.omalauncher.linux.Guest
 import dev.omalauncher.linux.shellQuote
 import java.io.IOException
 import java.util.concurrent.LinkedBlockingQueue
@@ -138,12 +138,9 @@ class TerminalSession(
         private const val BUFFER = 64 * 1024
         private val END = ByteArray(0)
 
-        /**
-         * The shell leads the terminal's session (`setsid -c`), not proot: proot ignores the hangup that ends a
-         * shell when its terminal closes.
-         */
+        /** Linux terminal sessions let the pty child lead its own session, so the guest shell gets the hangup when the window closes. */
         fun guest(
-            proot: Proot,
+            guest: Guest,
             command: String?,
             cols: Int,
             rows: Int,
@@ -153,14 +150,14 @@ class TerminalSession(
             onExit: (Int) -> Unit = {},
         ): TerminalSession {
             if (!TerminalLibrary.available) throw IOException("no built-in terminal in this build")
-            val (argv, env) = proot.ptyCommand(guestScript(command))
-            return TerminalSession(argv, env, proot.filesDir.path, cols, rows, cellWidth, cellHeight, false, onOutput, onExit)
+            val cmd = guest.ptyCommand(guestScript(command))
+            return TerminalSession(cmd.argv, cmd.env, cmd.cwd, cols, rows, cellWidth, cellHeight, true, onOutput, onExit)
         }
 
         /** foot also sets COLORTERM. */
         fun guestScript(command: String?): String {
             val program = command?.let { "bash -c ${shellQuote(it)}" } ?: "\"\${shell:-/bin/bash}\""
-            return "shell=\$(getent passwd \"\$(id -u)\" | cut -d: -f7); exec env COLORTERM=truecolor setsid -c $program"
+            return "shell=\$(getent passwd \"\$(id -u)\" | cut -d: -f7); exec env COLORTERM=truecolor $program"
         }
     }
 }

@@ -161,9 +161,6 @@
     <string name="linux_retry">retry</string>
     <string name="linux_gpu_turn_off">turn off</string>
     <string name="linux_gpu_turn_on">turn on</string>
-    <string name="linux_cpu_pinning_title">fast system calls</string>
-    <string name="linux_cpu_pinning_on">on · keeps Linux on one fast CPU core · for programs started from now on</string>
-    <string name="linux_cpu_pinning_off">off · for programs started from now on</string>
     <string name="linux_session_title">session</string>
     <string name="linux_session_running">running · Linux apps, terminals and agents work</string>
     <string name="linux_session_starting">starting…</string>
@@ -220,9 +217,7 @@
     <string name="licenses_website">website</string>
     <string name="licenses_source">source code</string>
     <!-- What each open source component does in the app, after its license. -->
-    <string name="licenses_use_proot">runs the optional Linux system</string>
-    <string name="licenses_use_talloc">memory allocator used by PRoot</string>
-    <string name="licenses_use_shmem">shared memory for PRoot</string>
+    <string name="licenses_use_tawcroot">runs the optional Linux system</string>
     <string name="licenses_use_mesa">OpenGL on Adreno GPUs in the optional Linux system</string>
     <string name="licenses_use_wayland">protocol files bundled with Mesa</string>
     <string name="licenses_use_omarchy">theme colors bundled for first run</string>

@@ -18,7 +18,7 @@ fastlane needs the Play service-account key at `fastlane/play-store-key.json`
 (gitignored).
 
 ```sh
-./scripts/fetch-proot.sh                  # jniLibs aren't in git; a release build fails without them
+python3 scripts/build-tawcroot.py         # jniLibs aren't in git; a release build fails without them
 ./scripts/fetch-ghostty-vt.sh             # omaterminal's engine; without it the build has foot only
 JAVA_HOME=<JDK 17> ./scripts/fetch-sherpa.sh  # voice's sherpa-onnx; the app doesn't build without it
 bundle exec fastlane android metadata     # listing text and images only
@@ -52,8 +52,8 @@ the releases around them passed. Its verdict comes from Google's servers, so onl
 the exact file shows it. If it is blocked, upload the APK to VirusTotal (the appeal asks for
 its SHA-256 there) and file it at
 <https://support.google.com/googleplay/android-developer/contact/protectappeals>, one APK per
-appeal. On VirusTotal only DrWeb flags those APKs, as `Tool.Linux.Proot.1`: say that proot is
-what the app bundles to run Linux without root.
+appeal. Some scanners may still flag old signature names from the Linux runtime; say that
+Omalauncher bundles a rootless Linux runtime (tawcroot) to run Linux without root.
 
 Bump `versionCode` for every upload and add its changelog. When releasing, add the
 release's most important changes, from the commits since the last one, to

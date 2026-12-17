@@ -132,9 +132,6 @@
     <string name="linux_retry">thử lại</string>
     <string name="linux_gpu_turn_off">tắt</string>
     <string name="linux_gpu_turn_on">bật</string>
-    <string name="linux_cpu_pinning_title">lệnh gọi hệ thống nhanh</string>
-    <string name="linux_cpu_pinning_on">bật · giữ Linux trên một lõi CPU nhanh · cho chương trình khởi chạy từ giờ trở đi</string>
-    <string name="linux_cpu_pinning_off">tắt · cho chương trình khởi chạy từ giờ trở đi</string>
     <string name="linux_session_title">phiên</string>
     <string name="linux_session_running">đang chạy · ứng dụng Linux, terminal và tác nhân hoạt động</string>
     <string name="linux_session_starting">đang khởi động…</string>
@@ -181,9 +178,7 @@
     <string name="licenses_header">Omalauncher %1$s · © 2026 Simon Schubert\n\nỨng dụng có sử dụng phần mềm mã nguồn mở dưới đây.</string>
     <string name="licenses_website">trang web</string>
     <string name="licenses_source">mã nguồn</string>
-    <string name="licenses_use_proot">chạy hệ thống Linux không bắt buộc</string>
-    <string name="licenses_use_talloc">bộ cấp phát bộ nhớ của PRoot</string>
-    <string name="licenses_use_shmem">bộ nhớ dùng chung cho PRoot</string>
+    <string name="licenses_use_tawcroot">chạy hệ thống Linux không bắt buộc</string>
     <string name="licenses_use_mesa">OpenGL trên GPU Adreno trong hệ thống Linux không bắt buộc</string>
     <string name="licenses_use_wayland">tệp giao thức đi kèm Mesa</string>
     <string name="licenses_use_omarchy">màu chủ đề đi kèm cho lần chạy đầu</string>

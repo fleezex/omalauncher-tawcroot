@@ -63,7 +63,7 @@ private val PACKAGES =
         "inetutils", "sudo",
     )
 
-/** Firmware and kernel modules are useless under proot; pacman never unpacks them. */
+/** Firmware and kernel modules are useless under tawcroot; pacman never unpacks them. */
 private const val NO_EXTRACT = "NoExtract = usr/lib/firmware/* usr/lib/modules/*"
 
 val CORE_PACKAGES = PACKAGES.toSet()
@@ -113,7 +113,7 @@ private class Step(
 
 class Bootstrap(
     private val context: Context,
-    private val proot: Proot,
+    private val guest: Guest,
     private val agents: AgentStore,
     private val pacman: Pacman,
     private val provisioner: Provisioner,
@@ -129,15 +129,15 @@ class Bootstrap(
     val updates = _updates.asStateFlow()
 
     private val log = OutputTail(200)
-    private val journal = StepJournal(File(proot.filesDir, "rootfs-steps.json"))
+    private val journal = StepJournal(File(guest.filesDir, "rootfs-steps.json"))
 
-    private val choiceFile get() = File(proot.filesDir, "setup-agents")
+    private val choiceFile get() = File(guest.filesDir, "setup-agents")
 
     val chosenAgents: List<Agent>
         get() = runCatching { choiceFile.readLines() }.getOrDefault(emptyList()).mapNotNull { bin -> AGENTS.find { it.bin == bin } }
 
     fun choose(picked: List<Agent>) {
-        proot.filesDir.mkdirs()
+        guest.filesDir.mkdirs()
         choiceFile.writeText(picked.joinToString("") { it.bin + "\n" })
     }
 
@@ -164,14 +164,14 @@ class Bootstrap(
                     guest(pacmanInstall(if (journal.ranAny("packages-")) pacman.withoutRemoved(PACKAGES) else PACKAGES, refresh = true))
                 } catch (e: IllegalStateException) {
                     if (Mirrors.downloadFailed(log.toList())) {
-                        Mirrors.rotate(proot.rootfs, log.toList())
-                        Mirrors.clearSyncDatabases(proot.rootfs)
+                        Mirrors.rotate(guest.rootfs, log.toList())
+                        Mirrors.clearSyncDatabases(guest.rootfs)
                     }
                     throw e
                 }
             },
             Step("opencode-npm-options-1", Stage.Configure, R.string.linux_step_configure, network = false) { dropOpenCodeNpmOptions() },
-            Step("keymap-1", Stage.Packages, R.string.linux_step_keymap, network = false, isDone = { proot.keymap.exists() }) { compileKeymap() },
+            Step("keymap-1", Stage.Packages, R.string.linux_step_keymap, network = false, isDone = { guest.keymap.exists() }) { compileKeymap() },
         )
 
     private fun Step.done() = isDone?.invoke() ?: (id in journal)
@@ -196,7 +196,8 @@ class Bootstrap(
                     journal.setupComplete -> update()
                     !choiceFile.exists() -> {
                         _state.value = LinuxState.NotInstalled
-                        if (proot.rootfs.exists()) runCatching { LauncherData.deleteTree(proot.rootfs) }.onFailure { Log.e(TAG, "leftover rootfs", it) }
+                        if (guest.rootfs.exists()) runCatching { LauncherData.deleteTree(guest.rootfs) }.onFailure { Log.e(TAG, "leftover rootfs", it) }
+                        if (guest.store.exists()) runCatching { LauncherData.deleteTree(guest.store) }.onFailure { Log.e(TAG, "leftover store", it) }
                         return@withContext
                     }
                     else -> setup()
@@ -254,14 +255,15 @@ class Bootstrap(
             backlog = emptyList()
             pacman.lock.withLock {
                 try {
-                    LauncherData.deleteTree(proot.rootfs)
+                    LauncherData.deleteTree(guest.rootfs)
+                    LauncherData.deleteTree(guest.store)
                 } catch (e: Exception) {
                     Log.e(TAG, "rootfs not fully deleted", e)
                 }
                 journal.reset()
                 provisioner.forgetAll()
                 choiceFile.delete()
-                proot.keymap.delete()
+                guest.keymap.delete()
                 context.cacheDir.listFiles { f -> f.name.startsWith(TARBALL) }?.forEach { it.delete() }
                 log.clear()
                 cancelled = false
@@ -358,7 +360,8 @@ class Bootstrap(
 
     private fun installRootfs() {
         check(!journal.setupComplete) { "refusing to replace a set-up system" }
-        LauncherData.deleteTree(proot.rootfs)
+        LauncherData.deleteTree(guest.rootfs)
+        LauncherData.deleteTree(guest.store)
         val tarball =
             try {
                 obtainTarball()
@@ -369,7 +372,8 @@ class Bootstrap(
             extract(tarball)
         } catch (e: Exception) {
             if (e is NoRetry || e is CancellationException || e.outOfSpace()) {
-                runCatching { LauncherData.deleteTree(proot.rootfs) }
+                runCatching { LauncherData.deleteTree(guest.rootfs) }
+                runCatching { LauncherData.deleteTree(guest.store) }
                 throw if (e is NoRetry || e is CancellationException) e else outOfSpace(e)
             }
             if (tarball.parentFile == context.cacheDir) tarball.delete()
@@ -379,7 +383,7 @@ class Bootstrap(
     }
 
     private fun requireSpace(bytes: Long) {
-        val free = proot.filesDir.usableSpace
+        val free = guest.filesDir.usableSpace
         if (free < bytes) {
             throw NoRetry(text(R.string.linux_error_no_space, gigabytes(bytes), gigabytes(free)))
         }
@@ -455,7 +459,7 @@ class Bootstrap(
 
     private fun extract(tarball: File) {
         report(Stage.Extract, text(R.string.linux_step_extract_start), 0f)
-        val root = proot.rootfs
+        val root = guest.rootfs
         LauncherData.deleteTree(root)
         requireSpace(SYSTEM_SPACE)
         root.mkdirs()
@@ -502,7 +506,7 @@ class Bootstrap(
             name.startsWith("dev/")
 
     private fun configure() {
-        val root = proot.rootfs
+        val root = guest.rootfs
         File(root, "etc/resolv.conf").apply {
             delete()
             writeText(LinuxDns.resolvConf(emptyList(), null))
@@ -510,7 +514,7 @@ class Bootstrap(
         File(root, "etc/hosts").writeText("127.0.0.1 localhost\n::1 localhost\n")
         File(root, "etc/locale.conf").writeText("LANG=C.UTF-8\n")
         File(root, Mirrors.PATH).writeText(Mirrors.mirrorlist(Mirrors.ordered(Mirrors.country(context))))
-        // pacman drops privileges and uses Landlock for downloads; neither works under proot.
+        // pacman drops privileges and uses Landlock for downloads; neither works under tawcroot.
         // Its low-speed timeout aborts big packages on slow phone connections, every retry.
         val conf = File(root, "etc/pacman.conf")
         conf.writeText(
@@ -526,12 +530,12 @@ class Bootstrap(
      * and what asks it for the machine's id called that invalid. An id that's there is kept.
      */
     private fun writeMachineId() {
-        val file = File(proot.rootfs, "etc/machine-id")
+        val file = File(guest.rootfs, "etc/machine-id")
         if (runCatching { file.readText() }.getOrDefault("").isBlank()) file.writeText(java.util.UUID.randomUUID().toString().replace("-", "") + "\n")
     }
 
     private fun dropOpenCodeNpmOptions() {
-        val config = File(proot.home, MISE_GLOBAL_CONFIG)
+        val config = File(guest.home, MISE_GLOBAL_CONFIG)
         if (!config.isFile || Files.isSymbolicLink(config.toPath())) return
         val text = config.readText()
         val fixed = withoutOpenCodeNpmOptions(text)
@@ -544,16 +548,16 @@ class Bootstrap(
                 "/usr/lib/xkbcommon/xkbcli-compile-keymap --layout us > /tmp/keymap.xkb",
         )
         // Clients mmap the keymap and parse it as a C string.
-        writeAtomically(proot.keymap, proot.hostFile("/tmp/keymap.xkb").readBytes() + 0)
+        writeAtomically(guest.keymap, guest.hostFile("/tmp/keymap.xkb").readBytes() + 0)
     }
 
     /**
      * Runs a pipeline, the smallest guest command that forks. Some custom ROM kernels (4.14, with Android's cgroup v2
-     * freezer backported but not its follow-up, upstream 05b289263772) make every fork of a traced process restart
-     * forever (#105), and the next step, pacman-key, would hang without a word. Such a phone gets an error naming the cause.
+     * freezer backported but not its follow-up, upstream 05b289263772) have broken forks in guest processes
+     * (#105), and the next step, pacman-key, would hang without a word. Such a phone gets an error naming the cause.
      */
     private fun checkForks() {
-        val process = proot.process("echo forks | cat").start()
+        val process = guest.start("echo forks | cat")
         val output = StringBuffer()
         val reader = thread(isDaemon = true) { runCatching { process.inputStream.bufferedReader().forEachLine { output.appendLine(it) } } }
         if (process.waitFor(FORK_CHECK_SECONDS, TimeUnit.SECONDS)) {
@@ -563,8 +567,8 @@ class Bootstrap(
             return
         }
         process.destroyForcibly()
-        // The guest shell is proot's tracee and outlives a killed proot.
-        proot.killAll()
+        // The guest shell can outlive the process Android killed.
+        guest.killAll()
         log.add("a guest command that starts another one didn't finish in $FORK_CHECK_SECONDS s (kernel ${System.getProperty("os.version")})")
         error(text(R.string.linux_error_kernel))
     }
@@ -576,7 +580,7 @@ class Bootstrap(
 
     private fun guest(script: String) {
         log.add("$ $script")
-        val code = proot.run(script) { line -> if (log.add(line)) report(stage, step) }
+        val code = guest.run(script) { line -> if (log.add(line)) report(stage, step) }
         check(code == 0) { text(R.string.linux_error_command, script.take(60), code) }
     }
 }

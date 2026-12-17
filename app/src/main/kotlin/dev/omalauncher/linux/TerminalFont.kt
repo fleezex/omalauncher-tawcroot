@@ -25,7 +25,7 @@ import kotlin.math.roundToInt
  */
 @MainThread
 class TerminalFont(
-    private val proot: Proot,
+    private val guest: Guest,
     private val style: StyleStore,
 ) {
     val family get() = style.style[Style.TERMINAL_FONT]
@@ -69,7 +69,7 @@ class TerminalFont(
         val found =
             withContext(Dispatchers.IO) {
                 sortedSetOf<String>().also { found ->
-                    runCatching { proot.run(LIST_FAMILIES) { it.trim().takeIf(::isTextFont)?.let(found::add) } }
+                    runCatching { guest.run(LIST_FAMILIES) { it.trim().takeIf(::isTextFont)?.let(found::add) } }
                         .onFailure { Log.w(TAG, "can't list fonts", it) }
                 }
             }
@@ -119,7 +119,7 @@ class TerminalFont(
         if (density == 0f) return
         size = pointSize(density, fontScale, scale, em)
         val content = "[main]\nfont=$family:size=${format(size)}\n"
-        val file = File(proot.home, PATH.removePrefix("~/"))
+        val file = File(guest.home, PATH.removePrefix("~/"))
         if (content == written && file.isFile) return
         written = content
         runCatching {

@@ -11,7 +11,7 @@ HOME SCREEN, WIDGETS AND FACES
 • An app drawer with search for all your Android apps
 
 ARCH LINUX (OPTIONAL)
-The launcher works without it. If you want it, Omalauncher downloads Arch Linux ARM and runs it with proot, without root.
+The launcher works without it. If you want it, Omalauncher downloads Arch Linux ARM and runs it with tawcroot, without root.
 • Linux apps open as their own windows, each with its own card in Recents
 • Omalauncher is the Wayland compositor, so graphical apps like foot work
 • Search and install packages from Arch Linux ARM and the AUR

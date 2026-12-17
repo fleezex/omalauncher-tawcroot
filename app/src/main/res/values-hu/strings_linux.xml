@@ -113,9 +113,6 @@
     <string name="linux_retry">újra</string>
     <string name="linux_gpu_turn_off">kikapcsolás</string>
     <string name="linux_gpu_turn_on">bekapcsolás</string>
-    <string name="linux_cpu_pinning_title">gyors rendszerhívások</string>
-    <string name="linux_cpu_pinning_on">be · a Linuxot egyetlen gyors CPU-magon tartja · a mostantól indított programoknál</string>
-    <string name="linux_cpu_pinning_off">ki · a mostantól indított programoknál</string>
     <string name="linux_session_title">munkamenet</string>
     <string name="linux_session_running">fut · a linuxos alkalmazások, terminálok és ügynökök működnek</string>
     <string name="linux_session_starting">indítás…</string>
@@ -155,9 +152,7 @@
     <string name="licenses_header">Omalauncher %1$s · © 2026 Simon Schubert\n\nAz alábbi nyílt forráskódú szoftvereket tartalmazza.</string>
     <string name="licenses_website">webhely</string>
     <string name="licenses_source">forráskód</string>
-    <string name="licenses_use_proot">az opcionális Linux-rendszert futtatja</string>
-    <string name="licenses_use_talloc">a PRoot memóriafoglalója</string>
-    <string name="licenses_use_shmem">megosztott memória a PRoot számára</string>
+    <string name="licenses_use_tawcroot">az opcionális Linux-rendszert futtatja</string>
     <string name="licenses_use_mesa">OpenGL Adreno GPU-kon az opcionális Linux-rendszerben</string>
     <string name="licenses_use_wayland">a Mesához mellékelt protokollfájlok</string>
     <string name="licenses_use_omarchy">az első indításhoz mellékelt témaszínek</string>

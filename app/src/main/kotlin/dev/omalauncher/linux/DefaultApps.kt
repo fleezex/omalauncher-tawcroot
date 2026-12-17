@@ -48,7 +48,7 @@ private val HIDDEN = listOf("avahi-discover", "bssh", "bvnc", "footclient", "foo
 private val ROOT_FLAGS =
     mapOf(
         "chromium-flags.conf" to "--no-sandbox\n",
-        "code-flags.conf" to "--no-sandbox\n--user-data-dir=${Proot.GUEST_HOME}/.config/Code\n",
+        "code-flags.conf" to "--no-sandbox\n--user-data-dir=${Guest.GUEST_HOME}/.config/Code\n",
     )
 
 fun rootFlags(home: File): List<Managed> = ROOT_FLAGS.map { (name, content) -> Managed.text(File(home, ".config/$name"), Policy.Seeded) { content } }

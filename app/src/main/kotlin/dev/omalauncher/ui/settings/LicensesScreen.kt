@@ -42,8 +42,7 @@ import dev.omalauncher.ui.card
 import dev.omalauncher.ui.keyScrolled
 
 /**
- * MIT and BSD need the copyright line, [notice], next to the text. For proot and talloc, [source] is the offer of
- * source their licenses ask for.
+ * MIT and BSD need the copyright line, [notice], next to the text. [source] names the source of bundled components.
  */
 private class Component(
     val name: String,
@@ -56,35 +55,15 @@ private class Component(
 
 private const val APACHE = "apache-2.0"
 
-// proot is built from Termux's source with our patches (patches/proot), talloc and libandroid-shmem
-// from their release sources (scripts/fetch-proot.sh); libproot.so and libtalloc.so are patched to need
-// libtalloc.so instead of libtalloc.so.2, so the notice says so. The source links name the versions
-// that script pins; change them together.
 private val COMPONENTS =
     listOf(
         Component(
-            "PRoot",
-            R.string.licenses_use_proot,
-            "gpl-2.0",
-            "Copyright (C) 2015 STMicroelectronics. Built from Termux's 5.1.107.105 with omalauncher's patches; the binary's libtalloc.so.2 dependency is renamed to libtalloc.so.",
-            "https://proot-me.github.io",
-            source = "https://github.com/SimonSchubert/omalauncher/tree/main/patches/proot",
-        ),
-        Component(
-            "talloc",
-            R.string.licenses_use_talloc,
-            "lgpl-3.0",
-            "Copyright (C) Andrew Tridgell 2004, Stefan Metzmacher 2006. Built from 2.5.0, renamed to libtalloc.so. The LGPL adds to the GPL 3.0 below it.",
-            "https://talloc.samba.org",
-            source = "https://www.samba.org/ftp/talloc/talloc-2.5.0.tar.gz",
-        ),
-        Component(
-            "libandroid-shmem",
-            R.string.licenses_use_shmem,
-            "bsd-3-clause",
-            "Copyright (c) 2013, Sergii Pylypenko\nCopyright (c) 2017, Fredrik Fornwall\nAll rights reserved.",
-            "https://github.com/termux/libandroid-shmem",
-            source = "https://github.com/termux/libandroid-shmem/tree/v0.7",
+            "tawcroot",
+            R.string.licenses_use_tawcroot,
+            "mit",
+            "Copyright (c) 2026 Sophie Winter. Pinned at commit 30462e6943727d2d11e4a73044ead165ce9876a0 with omalauncher's /proc patches.",
+            "https://github.com/wmww/tawc",
+            source = "https://github.com/fleezex/omalauncher/tree/main/tawcroot",
         ),
         Component(
             "Mesa",
@@ -233,10 +212,6 @@ private fun Details(c: Component) {
                 withContext(Dispatchers.IO) { context.assetText("licenses/${c.license}.txt") }
             }
     }
-    // The LGPL is a set of permissions on top of the GPL 3.0, so it ships with both texts.
-    val gpl3 by produceState<String?>(null, c.license) {
-        if (c.license == "lgpl-3.0") value = withContext(Dispatchers.IO) { context.assetText("licenses/gpl-3.0.txt") }
-    }
     val small = Mono.copy(fontSize = TextSize.Small)
     val open = remember(context) { { url: String -> context.openUrl(url); Unit } }
     Spacer(Modifier.height(10.dp))
@@ -247,10 +222,6 @@ private fun Details(c: Component) {
         c.source?.let { BracketAction(stringResource(R.string.licenses_source), Palette.accent) { open(it) } }
     }
     text?.let {
-        Spacer(Modifier.height(10.dp))
-        BasicText(it, Modifier.keyScrolled(around = true), style = small.copy(color = Palette.muted))
-    }
-    gpl3?.let {
         Spacer(Modifier.height(10.dp))
         BasicText(it, Modifier.keyScrolled(around = true), style = small.copy(color = Palette.muted))
     }

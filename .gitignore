@@ -6,7 +6,7 @@ local.properties
 *.iml
 .cxx/
 .kotlin/
-# fetched by scripts/fetch-proot.sh
+# built by scripts/build-tawcroot.py
 app/src/main/jniLibs/
 # built by scripts/fetch-ghostty-vt.sh
 app/src/main/cpp/ghostty-vt/

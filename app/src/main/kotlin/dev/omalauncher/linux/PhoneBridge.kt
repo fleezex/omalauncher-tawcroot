@@ -55,7 +55,7 @@ private const val TAG = "phone"
  */
 class PhoneBridge(
     private val context: Context,
-    private val proot: Proot,
+    private val guest: Guest,
     private val location: PhoneLocation,
     private val calendar: PhoneCalendar,
     private val airpods: () -> AirPods,
@@ -64,11 +64,11 @@ class PhoneBridge(
     private val deviceSync: () -> DeviceSync,
     private val scope: CoroutineScope,
 ) {
-    private val inbox = File(proot.runtimeDir, "phone")
+    private val inbox = File(guest.runtimeDir, "phone")
     private var observer: FileObserver? = null
 
     fun managed(): List<Managed> {
-        val bin = File(proot.rootfs, "usr/local/bin")
+        val bin = File(guest.rootfs, "usr/local/bin")
         return listOf(
             Managed.asset(context, SCRIPT, File(bin, COMMAND), Policy.Owned, executable = true),
             // Agents told about `phone` in 0.20, and AGENTS.md files edited since, still call it that.
@@ -114,7 +114,7 @@ class PhoneBridge(
                     "ls" -> withContext(Dispatchers.IO) { ls(args.getOrNull(1).orEmpty()) }
                     "get" -> withContext(Dispatchers.IO) { get(args.drop(1)) }
                     "put" -> withContext(Dispatchers.IO) { put(args.drop(1)) }
-                    "pick" -> pick(args.getOrNull(1)?.takeIf { it.isNotEmpty() } ?: Proot.GUEST_DOWNLOADS)
+                    "pick" -> pick(args.getOrNull(1)?.takeIf { it.isNotEmpty() } ?: Guest.GUEST_DOWNLOADS)
                     "link" -> link().handle(args.drop(1), deviceSync())
                     "devices" -> link().devices(args.drop(1), deviceSync())
                     else -> Answer.Usage("unknown command '${args[0]}'")
@@ -166,7 +166,7 @@ class PhoneBridge(
         val uris = ArrayList<Uri>()
         val mimes = HashSet<String>()
         for (path in paths) {
-            val file = withContext(Dispatchers.IO) { proot.guestFile(path)?.takeIf { it.isFile } }
+            val file = withContext(Dispatchers.IO) { guest.guestFile(path)?.takeIf { it.isFile } }
             val uri = file?.let { runCatching { FileProvider.getUriForFile(context, context.packageName + ".files", it) }.getOrNull() } ?: return Answer.Error("share: $path can't be handed to Android")
             uris += uri
             mimes += mimeOf(file.name) ?: "*/*"
@@ -208,13 +208,13 @@ class PhoneBridge(
         if (args.size < 2) return Answer.Usage("get: <folder>/<path>... <linux path>")
         val all = folders.folders()
         val docs = args.dropLast(1).map { folders.find(it, all) ?: return noSuch(it) }
-        val dest = proot.guestFs.normalize(args.last())
-        val destFile = proot.guestFile(dest) ?: return Answer.Error("get: $dest is out of Linux")
+        val dest = guest.guestFs.normalize(args.last())
+        val destFile = guest.guestFile(dest) ?: return Answer.Error("get: $dest is out of Linux")
         val into = destFile.isDirectory
         if (docs.size > 1 && !into) return Answer.Usage("get: $dest isn't a folder")
         val written = ArrayList<Value>()
         for (doc in docs) {
-            val (file, path) = if (into) File(destFile, doc.name) to proot.guestFs.child(dest, doc.name) else destFile to dest
+            val (file, path) = if (into) File(destFile, doc.name) to guest.guestFs.child(dest, doc.name) else destFile to dest
             if (file.parentFile?.isDirectory != true) return Answer.Error("get: no folder ${dest.substringBeforeLast('/')}")
             folders.copyIn(doc, file)
             written += Str(path)
@@ -224,7 +224,7 @@ class PhoneBridge(
 
     private fun put(args: List<String>): Answer {
         if (args.size < 2) return Answer.Usage("put: <linux path>... <folder>[/path]")
-        val sources = args.dropLast(1).map { p -> (proot.guestFile(p)?.takeIf { it.exists() } ?: return Answer.Error("put: $p can't be read from Linux")) }
+        val sources = args.dropLast(1).map { p -> (guest.guestFile(p)?.takeIf { it.exists() } ?: return Answer.Error("put: $p can't be read from Linux")) }
         val dest = args.last().trim('/')
         val all = folders.folders()
         val there = folders.find(dest, all)
@@ -240,7 +240,7 @@ class PhoneBridge(
     }
 
     private suspend fun pick(dir: String): Answer {
-        val into = withContext(Dispatchers.IO) { proot.guestFile(dir)?.takeIf { it.isDirectory || (dir == Proot.GUEST_DOWNLOADS && it.mkdirs()) } } ?: return Answer.Usage("pick: $dir isn't a folder")
+        val into = withContext(Dispatchers.IO) { guest.guestFile(dir)?.takeIf { it.isDirectory || (dir == Guest.GUEST_DOWNLOADS && it.mkdirs()) } } ?: return Answer.Usage("pick: $dir isn't a folder")
         val picked = PickActivity.picked()
         try {
             context.startActivity(Intent(context, PickActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -249,7 +249,7 @@ class PhoneBridge(
         }
         val uris = withTimeoutOrNull(PICK_MS) { picked.await() } ?: emptyList()
         if (uris.isEmpty()) return Answer.Error("nothing picked")
-        val paths = withContext(Dispatchers.IO) { uris.map { Str(proot.guestFs.child(dir, folders.copyIn(it, into).name)) } }
+        val paths = withContext(Dispatchers.IO) { uris.map { Str(guest.guestFs.child(dir, folders.copyIn(it, into).name)) } }
         return Answer.Ok(Lst(paths))
     }
 

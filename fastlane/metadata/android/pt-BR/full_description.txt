@@ -11,7 +11,7 @@ TELA INICIAL, WIDGETS E FACES
 • Uma gaveta de apps com busca para todos os apps do Android
 
 ARCH LINUX (OPCIONAL)
-O launcher funciona sem ele. Se quiser, o Omalauncher baixa o Arch Linux ARM e roda com proot, sem root.
+O launcher funciona sem ele. Se quiser, o Omalauncher baixa o Arch Linux ARM e roda com tawcroot, sem root.
 • Apps do Linux abrem em janelas próprias, cada uma com seu card em Recentes
 • O Omalauncher é o compositor Wayland, então apps gráficos como o foot funcionam
 • Busque e instale pacotes do Arch Linux ARM e do AUR

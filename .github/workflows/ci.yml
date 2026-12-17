@@ -29,8 +29,12 @@ jobs:
       # The NDK app/build.gradle.kts pins; installed up front so AGP doesn't download it mid-build.
       - name: Install the NDK
         run: |
-          ndk=$(sed -n 's/^NDK_VERSION=//p' scripts/fetch-proot.sh)
+          ndk=$(sed -n 's/^NDK_VERSION = "\(.*\)"/\1/p' scripts/build-tawcroot.py)
           [ -d "$ANDROID_HOME/ndk/$ndk" ] || yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" >/dev/null
+
+      # tawcroot, the Linux guest runtime: the binary is gitignored and built from tawcroot/ with the NDK.
+      - name: Build tawcroot
+        run: python3 scripts/build-tawcroot.py
 
       # libghostty-vt, the built-in terminal's engine: its library and its tests need it. Zig and its cache (the
       # source's packages and what it built) are kept between runs until the script changes.
@@ -65,7 +69,6 @@ jobs:
       - name: Test the C with sanitizers
         run: scripts/sanitize-c.sh
 
-      # Builds without proot (scripts/fetch-proot.sh), which is enough to compile wlbridge and run lint.
       # The play build adds Play's in-app updates and their dependencies; linting it too catches what they break.
       - name: Build and lint
         run: ./gradlew :app:assembleFossDebug :app:lintFossDebug :app:lintPlayDebug

@@ -73,7 +73,7 @@ class Client(
         deferred = work
     }
 
-    /** Clients stall often under proot. */
+    /** Clients stall often under tawcroot. */
     private val outbox = LinkedBlockingQueue<Event>()
 
     private val open = AtomicBoolean(true)

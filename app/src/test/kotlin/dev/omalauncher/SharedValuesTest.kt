@@ -76,9 +76,8 @@ class SharedValuesTest {
         val licences = text("app/src/main/kotlin/dev/omalauncher/ui/settings/LicensesScreen.kt")
         val commit = shellValue("scripts/fetch-ghostty-vt.sh", "GHOSTTY_COMMIT")
         val tag = shellValue("scripts/fetch-ghostty-vt.sh", "GHOSTTY_TAG")
-        val shmem = shellValue("scripts/fetch-proot.sh", "SHMEM")
-        for (pinned in listOf("ghostty/tree/$commit", "Release $tag.", "libandroid-shmem/tree/v$shmem")) {
-            assertEquals("LicensesScreen.kt names what the fetch scripts pin: $pinned", true, licences.contains(pinned))
+        for (pinned in listOf("ghostty/tree/$commit", "Release $tag.", "30462e6943727d2d11e4a73044ead165ce9876a0")) {
+            assertEquals("LicensesScreen.kt names what the BOM pins: $pinned", true, licences.contains(pinned))
         }
     }
 

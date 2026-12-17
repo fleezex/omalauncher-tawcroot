@@ -18,7 +18,7 @@ data class ShellResult(
 }
 
 class GuestShell(
-    private val proot: Proot,
+    private val guest: Guest,
 ) {
     private val mutex = Mutex()
     private var process: Process? = null
@@ -87,7 +87,7 @@ class GuestShell(
 
     private fun ensureStarted() {
         if (process?.isAlive == true) return
-        val p = proot.process("exec bash --noprofile --norc").start()
+        val p = guest.start("exec bash --noprofile --norc")
         process = p
         stdin = p.outputStream.bufferedWriter()
         stdout = p.inputStream.bufferedReader()
@@ -106,10 +106,10 @@ class GuestShell(
 private const val MAX_OUT = 4 shl 20
 
 class ShellPool(
-    proot: Proot,
+    guest: Guest,
     size: Int,
 ) {
-    private val idle = Channel<GuestShell>(size).apply { repeat(size) { trySend(GuestShell(proot)) } }
+    private val idle = Channel<GuestShell>(size).apply { repeat(size) { trySend(GuestShell(guest)) } }
 
     suspend fun run(
         command: String,

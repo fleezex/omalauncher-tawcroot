@@ -24,7 +24,7 @@ file.
 ## Build and test
 
 ```sh
-./scripts/fetch-proot.sh      # once per checkout, and again when the build asks; needs bsdtar and python3
+python3 scripts/build-tawcroot.py # once per checkout, and again when the build asks; needs the Android NDK
 ./scripts/fetch-ghostty-vt.sh # the built-in terminal's engine, the same way; without it its tests skip
 ./scripts/fetch-sherpa.sh     # voice's sherpa-onnx; the app doesn't compile without it. JAVA_HOME at JDK 17
 ./gradlew :owl:test :app:testFossDebugUnitTest :owl:owlJar
@@ -32,13 +32,12 @@ file.
 ./scripts/sanitize-c.sh       # the C's tests again with ASan and UBSan; needs gcc
 ```
 
-These are what CI runs (`.github/workflows/ci.yml`), apart from
-`fetch-proot.sh`: CI builds without proot. Run them before you call a change done.
+These are what CI runs (`.github/workflows/ci.yml`). Run them before you call a change done.
 
-- `app/src/main/jniLibs/` (proot) and `local.properties` are gitignored. A new
+- `app/src/main/jniLibs/` (tawcroot) and `local.properties` are gitignored. A new
   `git worktree` has neither: its APK installs, but every Linux command exits
-  -1. Run `fetch-proot.sh` there, or copy both from the main checkout. The build stops when
-  `patches/proot` or the script changed after the libraries were built.
+  -1. Run `python3 scripts/build-tawcroot.py` there, or copy both from the main checkout. The build stops when
+  `tawcroot/` or the script changed after the library was built.
 - Tests: `owl/src/test` (the language) and `app/src/test` (plain JVM tests of
   the app). New behavior gets a test where the code allows one.
 - With more than one device connected, set `ANDROID_SERIAL` before
@@ -98,7 +97,7 @@ message says what to do (like `HardcodedTextTest`).
 
 A comment stays only for:
 
-- a fact about something outside this code: Android, a device, proot, Linux, a
+- a fact about something outside this code: Android, a device, tawcroot, Linux, a
   library. Start it with what it's about ("Android 12+ refuses...");
 - an issue or PR link (`#123`, a URL);
 - a license header or a tool directive (`shellcheck disable=...`).

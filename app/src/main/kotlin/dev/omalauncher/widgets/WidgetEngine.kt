@@ -22,7 +22,7 @@ import dev.omalauncher.BuildConfig
 import dev.omalauncher.storage.LauncherData
 import dev.omalauncher.Runtime
 import dev.omalauncher.linux.Agent
-import dev.omalauncher.linux.Proot
+import dev.omalauncher.linux.Guest
 import dev.omalauncher.linux.pacmanInstall
 import dev.omalauncher.linux.runJob
 import dev.omalauncher.ui.Palette
@@ -84,7 +84,7 @@ fun List<WidgetSpec>.app(file: String) = firstOrNull { it.file.name == file && i
 
 class WidgetEngine(
     private val context: Context,
-    private val proot: Proot,
+    private val guest: Guest,
     private val runtime: Runtime,
 ) {
     val dir = LauncherData.widgetsDir(context)
@@ -120,7 +120,7 @@ class WidgetEngine(
         }
     private val scope =
         CoroutineScope(SupervisorJob() + Dispatchers.Main + CoroutineExceptionHandler { _, e -> Log.e("widgets", "a widget's job failed", e) })
-    private val services = WidgetServices(context, proot, runtime, scope)
+    private val services = WidgetServices(context, guest, runtime, scope)
 
     var launcherAction by services::launcherAction
 
@@ -1106,7 +1106,7 @@ class WidgetEngine(
         if (packages.isEmpty() || installs[name] == Install.Running) return
         installs[name] = Install.Running
         scope.launch {
-            val (ok, tail) = runtime.pacman.lock.withLock { withContext(Dispatchers.IO) { proot.runJob(pacmanInstall(packages)) } }
+            val (ok, tail) = runtime.pacman.lock.withLock { withContext(Dispatchers.IO) { guest.runJob(pacmanInstall(packages)) } }
             if (ok) installs.remove(name) else installs[name] = Install.Failed(tail.toString())
             checkDependencies(specs.toList())
         }
@@ -1133,11 +1133,11 @@ class WidgetEngine(
 
     /** Agents run in a project of their own read only their own global file, which points at the guide. */
     fun guestManaged(): List<Managed> =
-        listOf(Managed.text(File(proot.home, GUEST_GUIDE), Policy.Owned) { agentGuide(limits) }) +
-            listOf("AGENTS.md", "CLAUDE.md").map { Managed.text(File(proot.home, it), Policy.Seeded) { agentGuideCopy(limits) } } +
-            AGENT_GLOBAL_FILES.map { Managed.text(File(proot.home, it), Policy.Seeded) { AGENT_GLOBAL_POINTER } } +
+        listOf(Managed.text(File(guest.home, GUEST_GUIDE), Policy.Owned) { agentGuide(limits) }) +
+            listOf("AGENTS.md", "CLAUDE.md").map { Managed.text(File(guest.home, it), Policy.Seeded) { agentGuideCopy(limits) } } +
+            AGENT_GLOBAL_FILES.map { Managed.text(File(guest.home, it), Policy.Seeded) { AGENT_GLOBAL_POINTER } } +
             listOf("owl-check", "owl-send").map { bin ->
-                Managed.asset(context, "$bin.sh", File(proot.rootfs, "usr/local/bin/$bin"), Policy.Owned, executable = true)
+                Managed.asset(context, "$bin.sh", File(guest.rootfs, "usr/local/bin/$bin"), Policy.Owned, executable = true)
             }
 
     companion object {
@@ -1176,7 +1176,7 @@ class WidgetEngine(
             """
             # omalauncher
 
-            This Linux runs inside an Android launcher, omalauncher, as Arch Linux ARM under proot. Before working on
+            This Linux runs inside an Android launcher, omalauncher, as Arch Linux ARM under tawcroot. Before working on
             the phone, its home screen, widgets or apps (`.owl` files), or on why something doesn't work in this Linux
             (there is no systemd), read ~/$GUEST_GUIDE: the launcher keeps it up to date.
             """.trimIndent() + "\n"
@@ -1190,7 +1190,7 @@ class WidgetEngine(
 
             ## This Linux
 
-            It's Arch Linux ARM under proot, not a booted system: you are root already (no sudo needed), and there is no
+            It's Arch Linux ARM under tawcroot, not a booted system: you are root already (no sudo needed), and there is no
             systemd (systemctl, services and timers don't work), no cron, no Docker and no kernel modules. A server, bot or
             gateway keeps running in the background, but only as long as the terminal or window it was started in stays
             open, and nothing starts it again: run it in the foreground there. An agent's own scheduler is such a program:

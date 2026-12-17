@@ -159,9 +159,6 @@
     <string name="linux_retry">다시 시도</string>
     <string name="linux_gpu_turn_off">사용 중지</string>
     <string name="linux_gpu_turn_on">사용</string>
-    <string name="linux_cpu_pinning_title">빠른 시스템 호출</string>
-    <string name="linux_cpu_pinning_on">사용 · Linux를 빠른 CPU 코어 하나에서 실행 · 지금부터 시작하는 프로그램에 적용</string>
-    <string name="linux_cpu_pinning_off">사용 안함 · 지금부터 시작하는 프로그램에 적용</string>
     <string name="linux_session_title">세션</string>
     <string name="linux_session_running">실행 중 · Linux 앱, 터미널, 에이전트 사용 가능</string>
     <string name="linux_session_starting">시작하는 중…</string>
@@ -217,9 +214,7 @@
     <string name="licenses_website">웹사이트</string>
     <string name="licenses_source">소스 코드</string>
     <!-- What each open source component does in the app, after its license. -->
-    <string name="licenses_use_proot">선택사항인 Linux 시스템 실행</string>
-    <string name="licenses_use_talloc">PRoot에서 사용하는 메모리 할당자</string>
-    <string name="licenses_use_shmem">PRoot용 공유 메모리</string>
+    <string name="licenses_use_tawcroot">선택사항인 Linux 시스템 실행</string>
     <string name="licenses_use_mesa">선택사항인 Linux 시스템에서 Adreno GPU의 OpenGL</string>
     <string name="licenses_use_wayland">Mesa에 포함된 프로토콜 파일</string>
     <string name="licenses_use_omarchy">첫 실행용으로 포함된 테마 색상</string>

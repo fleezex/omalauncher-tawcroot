@@ -2,7 +2,7 @@
 # sherpa-onnx, the speech recognition library voice runs on (voice/Parakeet.kt), built from its source at a pinned
 # release into app/libs/sherpa-onnx.aar (gitignored), which app/build.gradle.kts adds. It links against the
 # onnxruntime Android release sherpa-onnx's own build uses, downloaded here and checked by SHA-256.
-# Needs the Android NDK (NDK_VERSION in scripts/fetch-proot.sh), the SDK's cmake CMAKE_VERSION, git, unzip and,
+# Needs the Android NDK (NDK_VERSION in scripts/build-tawcroot.py), the SDK's cmake CMAKE_VERSION, git, unzip and,
 # for the library's own Gradle 8.6 build, JAVA_HOME at JDK 17 or 21.
 set -euo pipefail
 
@@ -17,7 +17,7 @@ ORT_VERSION=1.28.2
 ORT_SHA=01518867f78241138b6aa25925802e843a4fa9085af8d303d49e35bbb52aff4d
 CMAKE_VERSION=3.22.1
 
-NDK_VERSION="$(sed -n 's/^NDK_VERSION=//p' "$ROOT/scripts/fetch-proot.sh")"
+NDK_VERSION="$(sed -n 's/^NDK_VERSION = "\(.*\)"/\1/p' "$ROOT/scripts/build-tawcroot.py")"
 SDK="${ANDROID_HOME:-$(sed -n 's/^sdk\.dir=//p' "$ROOT/local.properties" 2>/dev/null)}"
 NDK="$SDK/ndk/$NDK_VERSION"
 [ -d "$NDK" ] || { echo "no NDK at $NDK; install ndk;$NDK_VERSION with sdkmanager" >&2; exit 1; }

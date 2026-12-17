@@ -40,11 +40,11 @@ data class PendingUpdates(
 
 /** Updating is one job the user starts, never automatic: Arch upgrades are big and now and then need attention. */
 class SystemUpdates(
-    private val proot: Proot,
+    private val guest: Guest,
     private val pacman: Pacman,
     private val agents: AgentStore,
 ) {
-    private val file = File(proot.filesDir, "updates.json")
+    private val file = File(guest.filesDir, "updates.json")
 
     var pending by mutableStateOf<PendingUpdates?>(null)
         private set
@@ -92,7 +92,7 @@ class SystemUpdates(
 
     private fun runCheck(): PendingUpdates {
         val out = StringBuilder()
-        val code = runCatching { proot.run(CHECK_SCRIPT) { out.appendLine(it) } }.getOrElse { -1 }
+        val code = runCatching { guest.run(CHECK_SCRIPT) { out.appendLine(it) } }.getOrElse { -1 }
         val text = out.toString()
         val now = System.currentTimeMillis()
         if (code != 0 || "#pacman-error" in text) {
@@ -134,7 +134,7 @@ class SystemUpdates(
         if (job is JobState.Working) return false
         // mise's too, as agents install and remove with it: mise's first, as agent jobs never take pacman's.
         job = JobState.Working(R.string.linux_job_waiting, emptyList())
-        val (ok, _) = agents.lock.withLock { proot.trackedJob(R.string.linux_job_updating, UPDATE_SCRIPT, pacman.lock) { job = it } }
+        val (ok, _) = agents.lock.withLock { guest.trackedJob(R.string.linux_job_updating, UPDATE_SCRIPT, pacman.lock) { job = it } }
         withContext(Dispatchers.IO) { agents.load() }
         check(force = true)
         return ok

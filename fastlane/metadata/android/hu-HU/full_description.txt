@@ -11,7 +11,7 @@ KEZDŐKÉPERNYŐ, WIDGETEK ÉS KÉPERNYŐK
 • Alkalmazásfiók, amely az összes androidos alkalmazásában keres
 
 ARCH LINUX (OPCIONÁLIS)
-A launcher enélkül is működik. Ha szeretné, az Omalauncher letölti az Arch Linux ARM-et, és a proot segítségével, root nélkül futtatja.
+A launcher enélkül is működik. Ha szeretné, az Omalauncher letölti az Arch Linux ARM-et, és a tawcroot segítségével, root nélkül futtatja.
 • A linuxos alkalmazások saját ablakban nyílnak meg, mindegyik saját kártyával a legutóbbi alkalmazások között
 • Az Omalauncher maga a Wayland-kompozitor, így a grafikus alkalmazások, például a foot is működnek
 • Csomagok keresése és telepítése az Arch Linux ARM-ből és az AUR-ból

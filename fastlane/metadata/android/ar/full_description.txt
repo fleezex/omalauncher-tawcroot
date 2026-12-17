@@ -11,7 +11,7 @@ Omalauncher شاشة رئيسية مريحة للوحة المفاتيح، تج�
 • درج تطبيقات فيه بحث عن كل تطبيقات Android لديك
 
 ARCH LINUX (اختياري)
-المشغّل يعمل من دونه. إذا أردته، ينزّل Omalauncher نظام Arch Linux ARM ويشغّله عبر proot، من دون صلاحيات root.
+المشغّل يعمل من دونه. إذا أردته، ينزّل Omalauncher نظام Arch Linux ARM ويشغّله عبر tawcroot، من دون صلاحيات root.
 • تطبيقات Linux تفتح في نوافذ خاصة بها، ولكل نافذة بطاقتها في قائمة التطبيقات الأخيرة
 • Omalauncher هو مؤلِّف Wayland (compositor)، فتعمل التطبيقات الرسومية مثل foot
 • ابحث عن الحزم وثبّتها من Arch Linux ARM و AUR

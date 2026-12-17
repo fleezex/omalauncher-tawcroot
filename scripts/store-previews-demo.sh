@@ -3,7 +3,7 @@
 # otherwise only say how to set them up. With "off", puts everything back.
 set -u
 demo=/tmp/store-previews-demo
-ha=~/.config/omarchy-proot/home-assistant
+ha=~/.config/omarchy-tawcroot/home-assistant
 cursor=~/.config/cursor/auth.json
 grok=~/.grok/auth.json
 tesla=~/.config/omarchy-tesla/fixture.json
@@ -90,7 +90,7 @@ case "$*" in
   search*) cat <<'JSON'
 [{"title":"Add previews for every widget","url":"https://github.com/","repository":{"name":"omarchy-widgets"},"updatedAt":"2026-10-07T09:00:00Z"},
  {"title":"Store: categories, search and a detail page","url":"https://github.com/","repository":{"name":"omarchy-widgets"},"updatedAt":"2026-10-06T09:00:00Z"},
- {"title":"Fix wrapping of long command lines","url":"https://github.com/","repository":{"name":"omarchy-proot"},"updatedAt":"2026-10-05T09:00:00Z"},
+ {"title":"Fix wrapping of long command lines","url":"https://github.com/","repository":{"name":"omarchy-tawcroot"},"updatedAt":"2026-10-05T09:00:00Z"},
  {"title":"Bump the checker to owl 2","url":"https://github.com/","repository":{"name":"omarchy-widgets"},"updatedAt":"2026-10-04T09:00:00Z"}]
 JSON
     ;;
@@ -263,7 +263,7 @@ chmod +x /usr/local/bin/python3
 
 # Claude Code instances for claude-top: processes named claude (python, so the memory is
 # real), one busy on and off, with the session files and prompts Claude Code would keep.
-# Every proot kills what it runs when it exits, this script's too, so `pgrep` starts them
+# Every guest session kills what it runs when it exits, this script's too, so `pgrep` starts them
 # from the widget's own command, the first time it looks for claude.
 aside "$history"
 cat > "$demo/claude.sh" <<'EOF'
@@ -832,7 +832,7 @@ aside "$speedtest"
 printf '{"running":false,"phase":"DONE","step":"Test complete · Tap to re-run","progress":100,"down":248.6,"up":41.3,"ping":11,"jitter":2,"ip":"203.0.113.24","isp":"Berlin, DE","server":"Berlin","engine":"fast","ts":%s,"history":[212.4,238.9,195.2,241.7,226.3,248.6]}\n' "$(date +%s)" > "$speedtest"
 
 # share-bridge: a link that's up. No pid, so the widget doesn't look for a server process, which
-# wouldn't outlive this script's proot anyway.
+# wouldn't outlive this script's guest session anyway.
 aside "$bridge"
 echo '{"url":"http://127.0.0.1:8765/store-preview-demo/"}' > "$bridge"
 

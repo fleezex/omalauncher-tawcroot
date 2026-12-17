@@ -22,7 +22,7 @@ import dev.omalauncher.linux.AGENTS
 import dev.omalauncher.linux.Agent
 import dev.omalauncher.linux.AgentStore
 import dev.omalauncher.linux.JobState
-import dev.omalauncher.linux.Proot
+import dev.omalauncher.linux.Guest
 import dev.omalauncher.linux.killTree
 import dev.omalauncher.wayland.GuestImages
 import kotlinx.coroutines.Dispatchers
@@ -38,7 +38,7 @@ import java.util.concurrent.Executors
 @MainThread
 class VoiceSession(
     private val context: Context,
-    private val proot: Proot,
+    private val guest: Guest,
     private val agents: AgentStore,
     private val speaker: Speaker,
 ) {
@@ -139,7 +139,7 @@ class VoiceSession(
         private set
 
     /** Not in /tmp, which is emptied as the launcher starts. */
-    private val pictures = GuestImages(context, File(proot.home, ".cache/omalauncher/voice-images"), proot::guestPath, prefix = "picture")
+    private val pictures = GuestImages(context, File(guest.home, ".cache/omalauncher/voice-images"), guest::guestPath, prefix = "picture")
 
     /** Content a keyboard sends can only be read while the object it came with lives: [keep] is held until it's copied. */
     fun attachPicture(
@@ -255,7 +255,7 @@ class VoiceSession(
         line: String,
     ) = files.execute {
         runCatching {
-            val log = File(proot.home, ".cache/omalauncher/voice-agent.log").apply { parentFile?.mkdirs() }
+            val log = File(guest.home, ".cache/omalauncher/voice-agent.log").apply { parentFile?.mkdirs() }
             if (log.length() > 1_000_000) log.writeText(log.readText().takeLast(500_000))
             log.appendText("${System.currentTimeMillis() % 100_000_000} $way ${line.take(4000)}\n")
         }
@@ -614,7 +614,7 @@ class VoiceSession(
         complaints.clear()
         phase = Phase.Starting
         val p =
-            runCatching { proot.process(l.command(session)).redirectErrorStream(false).start() }.getOrElse {
+            runCatching { guest.start(l.command(session), mergeError = false) }.getOrElse {
                 phase = Phase.Off
                 notice = str(R.string.voice_cant_start, a.name, it.message.orEmpty())
                 return
@@ -883,7 +883,7 @@ class VoiceSession(
 
     /** The next owl-check overwrites it. */
     private fun keepImage(guestPath: String) {
-        val source = proot.guestFile(guestPath)?.takeIf { it.isFile } ?: return
+        val source = guest.guestFile(guestPath)?.takeIf { it.isFile } ?: return
         endReply()
         val images = File(dir, "images").apply { mkdirs() }
         images.listFiles()?.sortedBy { it.name }?.dropLast(29)?.forEach { it.delete() }

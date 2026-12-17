@@ -13,7 +13,7 @@ import java.nio.file.Path
 import java.nio.file.SimpleFileVisitor
 import java.nio.file.attribute.BasicFileAttributes
 
-/** Outside the rootfs, so it survives installing or removing Linux; proot binds it to the paths Omarchy and agents expect. */
+/** Outside the rootfs, so it survives installing or removing Linux; tawcroot binds it to the paths Omarchy and agents expect. */
 object LauncherData {
     fun omarchyDir(context: Context) = File(context.filesDir, "omarchy")
 
